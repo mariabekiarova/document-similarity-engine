@@ -1,12 +1,13 @@
 # DocSimilarity Engine progress
 
-- [ ] 1. Existing application analysis — environment inspected, academic source review deferred
+- [x] 1. Existing application analysis — completed separately in the ChatGPT project, as reported by the project owner
 - [x] 2. Project restructuring and modernization
   - [x] Isolate private materials and compare file hashes
   - [x] Configure Java 21, Maven Wrapper and JUnit Jupiter
   - [x] Verify compilation, startup output test and JAR packaging
   - [x] Establish local Git safeguards and repository instructions
-- [ ] 3. Text processing and similarity algorithms — awaiting authorization
+- [x] 3A. Unicode normalization, tokenizers, Jaccard, cosine and pairwise comparison
+- [ ] 3B. Sequence matching, multiple-document analysis and ranking
 - [ ] 4. Object-oriented architecture
 - [ ] 5. Algorithm and edge-case unit tests
 - [ ] 6. Spring Boot REST API
@@ -16,6 +17,10 @@
 - [ ] 10. Continuous integration
 - [ ] 11. GitHub repository and documentation
 - [ ] 12. CV, LinkedIn and technical interview preparation
+
+## Phase 3A verification
+
+On Windows, clean compile, clean test and clean verify succeeded. All 33 tests passed in each test run. The startup smoke test still captures printed output. Its expected output now covers the runnable demo because the build-only label became inaccurate. The demo produced Jaccard 1.000 and cosine 0.800. No academic source was accessed during this phase.
 
 ## Phase 2 verification
 
