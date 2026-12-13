@@ -9,7 +9,24 @@ Use a JDK 21 installation. The first run downloads Maven and build dependencies 
 - Windows PowerShell — `.\mvnw.cmd clean verify`
 - Linux — `./mvnw clean verify`
 
-## Run the demo
+## Run the REST API
+
+Spring Boot 4.2.0 packages Spring MVC, Jackson 3, Jakarta Validation and embedded Tomcat with the Java 21 engine. Maven uses the Boot-managed JUnit Jupiter 6 test stack. After a successful verify, run the executable JAR from the project root.
+
+```powershell
+java -jar target/document-similarity-engine-0.1.0-SNAPSHOT.jar
+```
+
+In another PowerShell terminal try the local service.
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8080/api/v1/health
+Invoke-RestMethod http://127.0.0.1:8080/api/v1/comparisons -Method Post -ContentType 'application/json' -Body '{"textA":"red moon","textB":"blue moon","metric":"JACCARD"}'
+```
+
+The second request scores 1/3. Append `--server.port=9090` to the JAR command to change ports, or use `--server.port=0` to request an available port. Use Ctrl+C to stop the server. Keep the loopback binding. See the [API guide](docs/API.md) for all six endpoints, limits and errors.
+
+## Run the independent console demo
 
 After verification run `java -cp target/classes com.mariabekiarova.docsimilarity.Application`.
 

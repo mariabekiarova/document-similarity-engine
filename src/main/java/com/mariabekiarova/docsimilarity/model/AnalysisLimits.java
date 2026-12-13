@@ -12,15 +12,21 @@ public record AnalysisLimits(int maxDocumentUnits, int maxDocuments, long maxBat
         }
     }
 
+    public static final class Exceeded extends IllegalArgumentException {
+        public Exceeded(String message) {
+            super(message);
+        }
+    }
+
     public void checkDocument(String text) {
         if (text.length() > maxDocumentUnits) {
-            throw new IllegalArgumentException("Document exceeds " + maxDocumentUnits + " UTF-16 units");
+            throw new Exceeded("Document exceeds " + maxDocumentUnits + " UTF-16 units");
         }
     }
 
     public long addCells(long used, int n, long m) {
         if (used < 0 || used > maxCells || n < 0 || m < 0 || (n > 0 && m > (maxCells - used) / n)) {
-            throw new IllegalArgumentException("Dynamic programming budget exceeded (" + maxCells + " cells)");
+            throw new Exceeded("Dynamic programming budget exceeded (" + maxCells + " cells)");
         }
         return used + n * m;
     }

@@ -3,6 +3,11 @@ package com.mariabekiarova.docsimilarity.matching;
 import java.util.List;
 
 public record Passage(int startTokenA, int startTokenB, List<String> tokens) {
+    @Override
+    public String toString() {
+        return "Passage[redacted]";
+    }
+
     public Passage {
         tokens = List.copyOf(tokens);
         if (startTokenA < 0 || startTokenB < 0 || tokens.isEmpty()) {

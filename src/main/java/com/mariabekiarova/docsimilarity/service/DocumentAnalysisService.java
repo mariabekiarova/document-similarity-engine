@@ -52,9 +52,15 @@ public final class DocumentAnalysisService {
         return analyze(new ArrayList<>(documents), false, strategy, options, metric);
     }
 
+    public static final class DuplicateId extends IllegalArgumentException {
+        public DuplicateId() {
+            super("Duplicate document identifier");
+        }
+    }
+
     private void checkCount(long count) {
         if (count > limits.maxDocuments()) {
-            throw new IllegalArgumentException("Batch exceeds " + limits.maxDocuments() + " documents");
+            throw new AnalysisLimits.Exceeded("Batch exceeds " + limits.maxDocuments() + " documents");
         }
     }
 
@@ -69,12 +75,12 @@ public final class DocumentAnalysisService {
         for (Document document : documents) {
             Objects.requireNonNull(document, "document");
             if (!ids.add(document.id())) {
-                throw new IllegalArgumentException("Duplicate document identifier");
+                throw new DuplicateId();
             }
             limits.checkDocument(document.content());
             units += document.content().length();
             if (units > limits.maxBatchUnits()) {
-                throw new IllegalArgumentException("Batch exceeds " + limits.maxBatchUnits() + " UTF-16 units");
+                throw new AnalysisLimits.Exceeded("Batch exceeds " + limits.maxBatchUnits() + " UTF-16 units");
             }
         }
         if (documents.size() < 2) {

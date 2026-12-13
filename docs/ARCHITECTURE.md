@@ -1,7 +1,22 @@
-# Core architecture
+# HTTP and core architecture
 
 ```mermaid
 flowchart TD
+    Boot[DocSimilarityApplication] --> Server[Embedded Tomcat]
+    Boot --> Config[EngineConfiguration]
+    Config --> AnalysisLimits
+    Config --> Single
+    Config --> Batch
+    Server --> MVC[Spring MVC]
+    MVC -->|POST body| Guard[BodyGuard]
+    Guard --> JSON[Jackson and Jakarta Validation]
+    JSON --> Requests --> API[ApiController]
+    MVC -->|GET| API
+    API --> Single
+    API --> Batch
+    API --> Rank
+    API --> Responses --> Output[JSON response]
+    MVC -->|exceptions| Errors[ApiErrors] --> Output
     App[Application] --> Single[ComparisonService]
     App --> Batch[DocumentAnalysisService]
     App --> Rank[Ranking]
@@ -39,8 +54,16 @@ This division gives each algorithm a single responsibility. Focused interfaces s
 
 Java records are shallowly immutable. Passage uses List.copyOf, and batch and ranking APIs return unmodifiable lists of immutable elements. Arrays and maps remain local. No service stores request data.
 
-## Readiness
+## HTTP boundary
 
-The core has no HTTP, persistence or framework dependency. A future Spring controller can map validated request data to these services and translate domain exceptions into client errors. Before exposing the services, define transport size limits, identifier constraints, concurrency budgets, privacy-safe error handling and integration tests. A per-operation cell cap alone cannot bound concurrent load.
+Spring Boot 4.2.0 starts the application, configures defaults and scans the base package. Tomcat is the HTTP server embedded inside the executable JAR. Spring MVC dispatches requests to methods on the REST controller and turns return values into HTTP responses.
+
+Spring manages objects called beans. EngineConfiguration supplies one immutable AnalysisLimits bean and passes it to the constructors of both stateless service beans. Spring creates ApiController and injects these three dependencies through its constructor. This inversion of control leaves object assembly outside the controller. DocumentAnalysisService continues to own its internal comparison helper with the same limits. The console entry point still builds its own plain Java services.
+
+DTOs are data transfer objects for the public JSON shape. BodyGuard reads a bounded byte array before Jackson deserializes JSON into Requests records. It checks batch cardinality before nested Bean Validation checks required strings, constraints and list elements. The controller applies pairwise HTTP limits and delegates to the existing services. Responses records define exactly what Jackson serializes. ApiErrors centralizes safe Problem Details for MVC exceptions using types, including dedicated subclasses for duplicate IDs and budget failures.
+
+The Maven parent manages the Spring Framework 7.1 and JUnit Jupiter 6.1 test stack together. The original Jupiter tests use the same source API. Core unit tests run without Spring. ApiTest starts the context and uses MockMvc to exercise the MVC pipeline in memory with real beans. ServerTest starts embedded Tomcat on a random loopback port and sends HTTP/1.1 bytes over a socket. The packaged JAR also requires a separate launch check to verify its manifest and dependencies.
+
+No persistent storage or document cache is used. Domain documents, passages and request records redact their string representations. Do not enable body logging. A per-operation cell cap cannot bound concurrent load. See [HTTP limits](API.md) before considering public access.
 
 The existing console-output assertion now checks the expanded demo. The shared metric regression still requires identical scores after reordering for Jaccard and cosine. It expects two matched tokens out of three for reordered LCS. A full-matrix oracle exists only in tests.

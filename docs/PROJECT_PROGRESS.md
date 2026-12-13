@@ -10,7 +10,7 @@
 - [x] 3B. Sequence matching, multiple-document analysis and ranking
 - [x] 4. Core object-oriented architecture reviewed alongside Phase 3B
 - [x] 5. Core algorithm and edge-case unit tests verified alongside Phase 3B
-- [ ] 6. Spring Boot REST API
+- [x] 6. Spring Boot REST API
 - [ ] 7. API documentation and integration tests
 - [ ] 8. Optional performance benchmarking
 - [ ] 9. Code quality and security review
@@ -18,9 +18,15 @@
 - [ ] 11. GitHub repository and documentation
 - [ ] 12. CV, LinkedIn and technical interview preparation
 
+## Phase 6 verification
+
+Spring Boot 4.2.0 manages JUnit Jupiter 6.1.3 for Spring Framework 7.1 tests. The original 56 plain Java invocations passed before and after the migration. Both clean test and clean verify passed all 71 invocations, including 14 API tests and one embedded-server test. Clean compile and the independent demo succeeded.
+
+The executable JAR served all six [API routes](API.md) on loopback. Live checks confirmed 400, 404, 413, 415 and 422, including chunked and fixed-length oversized JSON. The generic 500 mapping was tested directly. The verification process was stopped. Phase 7 awaits authorization.
+
 ## Phase 3B verification
 
-The original 33 test invocations passed before changes. Clean compile, clean test and clean verify succeeded on Windows with Java 21. Both test runs passed all 56 invocations. The demo matched the expected scores, passage positions and ranking. See [architecture](ARCHITECTURE.md) and [algorithms](ALGORITHMS.md). Phase 6 awaits authorization.
+The original 33 test invocations passed before changes. Clean compile, clean test and clean verify succeeded on Windows with Java 21. Both test runs passed all 56 invocations. The demo matched the expected scores, passage positions and ranking. See [architecture](ARCHITECTURE.md) and [algorithms](ALGORITHMS.md).
 
 ## Phase 3A verification
 
