@@ -12,15 +12,19 @@
 - [x] 5. Core algorithm and edge-case unit tests verified alongside Phase 3B
 - [x] 6. Spring Boot REST API
 - [x] 7. OpenAPI documentation, Swagger UI and expanded integration tests
-- [ ] 8. Optional performance benchmarking
+- [x] 8. Reproducible JMH performance benchmarking
 - [ ] 9. Code quality and security review
 - [ ] 10. Continuous integration
 - [ ] 11. GitHub repository and documentation
 - [ ] 12. CV, LinkedIn and technical interview preparation
 
+## Phase 8 verification
+
+The [benchmark report](BENCHMARKS.md) records 34 measured cases, two JVM forks per case and GC allocation estimates. All 81 application tests passed before and after the independent build. The Boot JAR excluded JMH. Health, the six-path specification and Swagger UI assets responded on loopback. Limits are unchanged. Phase 9 awaits authorization.
+
 ## Phase 7 verification
 
-Springdoc 3.3.0 generates OpenAPI 3.1 for six business routes. The clean test and verify runs each passed 81 invocations, including 3 selected contract checks and 7 new HTTP regressions. MockMvc replayed seven POST examples. The packaged server served both specification formats and local Swagger UI assets. Browser execution returned Jaccard 0.5 and two ranked results from three comparisons. With both documentation switches off, the UI and specification returned 404 while health returned 200. Verification servers were stopped. See the [demo](DEMO.md). Phase 8 remains optional and awaits authorization.
+Springdoc 3.3.0 generates OpenAPI 3.1 for six business routes. The clean test and verify runs each passed 81 invocations, including 3 selected contract checks and 7 new HTTP regressions. MockMvc replayed seven POST examples. The packaged server served both specification formats and local Swagger UI assets. Browser execution returned Jaccard 0.5 and two ranked results from three comparisons. With both documentation switches off, the UI and specification returned 404 while health returned 200. Verification servers were stopped. See the [demo](DEMO.md).
 
 ## Phase 6 verification
 

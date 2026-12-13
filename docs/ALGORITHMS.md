@@ -52,6 +52,8 @@ Scaling all counts in one vector uniformly preserves its direction. A change in 
 
 ## Cost model
 
+The [JMH measurements](BENCHMARKS.md) compare these growth estimates with observed execution times and allocation rates on synthetic workloads. The results describe one environment and do not change the limits below.
+
 Let L include the combined UTF-16 lengths before and after processing, N and M count token occurrences, and U and V count distinct tokens per document. Costs below assume ordinary Unicode combining sequences, typical linear library text processing, and expected constant-time hash table probes with well-distributed hashes and bounded token lengths. Long strings add hashing and equality costs proportional to inspected characters. Collisions can make probes more expensive. Pathological combining sequences or contextual casing can increase text processing time.
 
 | Component | Time under these assumptions | Additional memory including its output |

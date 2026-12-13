@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="430" viewBox="0 0 940 430" font-family="Segoe UI, sans-serif" fill="#192f46">
+<rect width="100%" height="100%" fill="#f7fafb"/>
+<text x="28" y="34" font-size="23" text-anchor="start" font-weight="700">Time by token count · logarithmic axes</text>
+<text x="28" y="58" font-size="15" text-anchor="start" font-weight="400">Mean microseconds per operation · 2 forks × 5 measurements · vertical bars show JMH score error</text>
+<path d="M83 348 L443 348" stroke="#c4d1d9" stroke-width="1"/>
+<text x="73" y="353" font-size="13" text-anchor="end" font-weight="400">2</text>
+<path d="M83 315.42857142857144 L443 315.42857142857144" stroke="#c4d1d9" stroke-width="1"/>
+<text x="73" y="320.42857142857144" font-size="13" text-anchor="end" font-weight="400">4</text>
+<path d="M83 282.8571428571429 L443 282.8571428571429" stroke="#c4d1d9" stroke-width="1"/>
+<text x="73" y="287.8571428571429" font-size="13" text-anchor="end" font-weight="400">8</text>
+<path d="M83 250.28571428571428 L443 250.28571428571428" stroke="#c4d1d9" stroke-width="1"/>
+<text x="73" y="255.28571428571428" font-size="13" text-anchor="end" font-weight="400">16</text>
+<path d="M83 217.71428571428572 L443 217.71428571428572" stroke="#c4d1d9" stroke-width="1"/>
+<text x="73" y="222.71428571428572" font-size="13" text-anchor="end" font-weight="400">32</text>
+<path d="M83 185.14285714285714 L443 185.14285714285714" stroke="#c4d1d9" stroke-width="1"/>
+<text x="73" y="190.14285714285714" font-size="13" text-anchor="end" font-weight="400">64</text>
+<path d="M83 152.57142857142858 L443 152.57142857142858" stroke="#c4d1d9" stroke-width="1"/>
+<text x="73" y="157.57142857142858" font-size="13" text-anchor="end" font-weight="400">128</text>
+<path d="M83 120 L443 120" stroke="#c4d1d9" stroke-width="1"/>
+<text x="73" y="125" font-size="13" text-anchor="end" font-weight="400">256</text>
+<text x="98" y="371" font-size="14" text-anchor="middle" font-weight="400">128</text>
+<text x="178" y="371" font-size="14" text-anchor="middle" font-weight="400">256</text>
+<text x="258" y="371" font-size="14" text-anchor="middle" font-weight="400">512</text>
+<text x="338" y="371" font-size="14" text-anchor="middle" font-weight="400">1024</text>
+<text x="418" y="371" font-size="14" text-anchor="middle" font-weight="400">2048</text>
+<circle fill="#006963" cx="89" cy="92" r="5"/>
+<text x="101" y="97" font-size="16" text-anchor="start" font-weight="600">Jaccard</text>
+<path d="M91 318.09145897457 L91 314.7892089618985" stroke="#006963" stroke-width="2"/>
+<path d="M86 318.09145897457 L96 318.09145897457" stroke="#006963" stroke-width="2"/>
+<path d="M86 314.7892089618985 L96 314.7892089618985" stroke="#006963" stroke-width="2"/>
+<circle fill="#006963" cx="91" cy="316.4113318831213" r="5"/>
+<path d="M171 291.18491172655615 L171 289.0215556657321" stroke="#006963" stroke-width="2"/>
+<path d="M166 291.18491172655615 L176 291.18491172655615" stroke="#006963" stroke-width="2"/>
+<path d="M166 289.0215556657321 L176 289.0215556657321" stroke="#006963" stroke-width="2"/>
+<circle fill="#006963" cx="171" cy="290.0907852161273" r="5"/>
+<path d="M251 256.4779219734594 L251 251.54066645989036" stroke="#006963" stroke-width="2"/>
+<path d="M246 256.4779219734594 L256 256.4779219734594" stroke="#006963" stroke-width="2"/>
+<path d="M246 251.54066645989036 L256 251.54066645989036" stroke="#006963" stroke-width="2"/>
+<circle fill="#006963" cx="251" cy="253.9444800100934" r="5"/>
+<path d="M331 215.51693079417535 L331 209.7248974557606" stroke="#006963" stroke-width="2"/>
+<path d="M326 215.51693079417535 L336 215.51693079417535" stroke="#006963" stroke-width="2"/>
+<path d="M326 209.7248974557606 L336 209.7248974557606" stroke="#006963" stroke-width="2"/>
+<circle fill="#006963" cx="331" cy="212.53173031115958" r="5"/>
+<path d="M411 163.41170297256727 L411 152.1000724057687" stroke="#006963" stroke-width="2"/>
+<path d="M406 163.41170297256727 L416 163.41170297256727" stroke="#006963" stroke-width="2"/>
+<path d="M406 152.1000724057687 L416 152.1000724057687" stroke="#006963" stroke-width="2"/>
+<circle fill="#006963" cx="411" cy="157.41633803740186" r="5"/>
+<circle fill="#b74619" cx="239" cy="92" r="5"/>
+<text x="251" y="97" font-size="16" text-anchor="start" font-weight="600">Cosine</text>
+<path d="M105 310.7639505963954 L105 307.1869388579385" stroke="#b74619" stroke-width="2"/>
+<path d="M100 310.7639505963954 L110 310.7639505963954" stroke="#b74619" stroke-width="2"/>
+<path d="M100 307.1869388579385 L110 307.1869388579385" stroke="#b74619" stroke-width="2"/>
+<circle fill="#b74619" cx="105" cy="308.94141687243234" r="5"/>
+<path d="M185 279.1098156324835 L185 272.74371023248113" stroke="#b74619" stroke-width="2"/>
+<path d="M180 279.1098156324835 L190 279.1098156324835" stroke="#b74619" stroke-width="2"/>
+<path d="M180 272.74371023248113 L190 272.74371023248113" stroke="#b74619" stroke-width="2"/>
+<circle fill="#b74619" cx="185" cy="275.81903843588924" r="5"/>
+<path d="M265 251.44291308144878 L265 238.67051528704138" stroke="#b74619" stroke-width="2"/>
+<path d="M260 251.44291308144878 L270 251.44291308144878" stroke="#b74619" stroke-width="2"/>
+<path d="M260 238.67051528704138 L270 238.67051528704138" stroke="#b74619" stroke-width="2"/>
+<circle fill="#b74619" cx="265" cy="244.62408963807644" r="5"/>
+<path d="M345 212.96428096311973 L345 199.07033716210427" stroke="#b74619" stroke-width="2"/>
+<path d="M340 212.96428096311973 L350 212.96428096311973" stroke="#b74619" stroke-width="2"/>
+<path d="M340 199.07033716210427 L350 199.07033716210427" stroke="#b74619" stroke-width="2"/>
+<circle fill="#b74619" cx="345" cy="205.50565778179703" r="5"/>
+<path d="M425 165.648816983316 L425 153.44896167449616" stroke="#b74619" stroke-width="2"/>
+<path d="M420 165.648816983316 L430 165.648816983316" stroke="#b74619" stroke-width="2"/>
+<path d="M420 153.44896167449616 L430 153.44896167449616" stroke="#b74619" stroke-width="2"/>
+<circle fill="#b74619" cx="425" cy="159.15407576870066" r="5"/>
+<text x="258" y="405" font-size="15" text-anchor="middle" font-weight="400">Tokens per document (log₂ scale)</text>
+<path d="M543 348 L903 348" stroke="#c4d1d9" stroke-width="1"/>
+<text x="533" y="353" font-size="13" text-anchor="end" font-weight="400">32</text>
+<path d="M543 302.4 L903 302.4" stroke="#c4d1d9" stroke-width="1"/>
+<text x="533" y="307.4" font-size="13" text-anchor="end" font-weight="400">128</text>
+<path d="M543 256.8 L903 256.8" stroke="#c4d1d9" stroke-width="1"/>
+<text x="533" y="261.8" font-size="13" text-anchor="end" font-weight="400">512</text>
+<path d="M543 211.20000000000002 L903 211.20000000000002" stroke="#c4d1d9" stroke-width="1"/>
+<text x="533" y="216.20000000000002" font-size="13" text-anchor="end" font-weight="400">2048</text>
+<path d="M543 165.60000000000002 L903 165.60000000000002" stroke="#c4d1d9" stroke-width="1"/>
+<text x="533" y="170.60000000000002" font-size="13" text-anchor="end" font-weight="400">8192</text>
+<path d="M543 120 L903 120" stroke="#c4d1d9" stroke-width="1"/>
+<text x="533" y="125" font-size="13" text-anchor="end" font-weight="400">32768</text>
+<text x="558" y="371" font-size="14" text-anchor="middle" font-weight="400">128</text>
+<text x="638" y="371" font-size="14" text-anchor="middle" font-weight="400">256</text>
+<text x="718" y="371" font-size="14" text-anchor="middle" font-weight="400">512</text>
+<text x="798" y="371" font-size="14" text-anchor="middle" font-weight="400">1024</text>
+<text x="878" y="371" font-size="14" text-anchor="middle" font-weight="400">2048</text>
+<circle fill="#006963" cx="549" cy="92" r="5"/>
+<text x="561" y="97" font-size="16" text-anchor="start" font-weight="600">LCS</text>
+<path d="M551 338.31824865530257 L551 334.6640503398387" stroke="#006963" stroke-width="2"/>
+<path d="M546 338.31824865530257 L556 338.31824865530257" stroke="#006963" stroke-width="2"/>
+<path d="M546 334.6640503398387 L556 334.6640503398387" stroke="#006963" stroke-width="2"/>
+<circle fill="#006963" cx="551" cy="336.44043155193845" r="5"/>
+<path d="M631 292.2399398752813 L631 289.7549888009053" stroke="#006963" stroke-width="2"/>
+<path d="M626 292.2399398752813 L636 292.2399398752813" stroke="#006963" stroke-width="2"/>
+<path d="M626 289.7549888009053 L636 289.7549888009053" stroke="#006963" stroke-width="2"/>
+<circle fill="#006963" cx="631" cy="290.9740040648989" r="5"/>
+<path d="M711 249.09137093313626 L711 245.12958267254032" stroke="#006963" stroke-width="2"/>
+<path d="M706 249.09137093313626 L716 249.09137093313626" stroke="#006963" stroke-width="2"/>
+<path d="M706 245.12958267254032 L716 245.12958267254032" stroke="#006963" stroke-width="2"/>
+<circle fill="#006963" cx="711" cy="247.05086656996593" r="5"/>
+<path d="M791 204.82577960795433 L791 197.625837238366" stroke="#006963" stroke-width="2"/>
+<path d="M786 204.82577960795433 L796 204.82577960795433" stroke="#006963" stroke-width="2"/>
+<path d="M786 197.625837238366 L796 197.625837238366" stroke="#006963" stroke-width="2"/>
+<circle fill="#006963" cx="791" cy="201.02920386649126" r="5"/>
+<path d="M871 155.42111378625776 L871 154.0143991198519" stroke="#006963" stroke-width="2"/>
+<path d="M866 155.42111378625776 L876 155.42111378625776" stroke="#006963" stroke-width="2"/>
+<path d="M866 154.0143991198519 L876 154.0143991198519" stroke="#006963" stroke-width="2"/>
+<circle fill="#006963" cx="871" cy="154.71023711577743" r="5"/>
+<circle fill="#b74619" cx="699" cy="92" r="5"/>
+<text x="711" y="97" font-size="16" text-anchor="start" font-weight="600">Contiguous</text>
+<path d="M565 339.23649656033064 L565 336.2994479205559" stroke="#b74619" stroke-width="2"/>
+<path d="M560 339.23649656033064 L570 339.23649656033064" stroke="#b74619" stroke-width="2"/>
+<path d="M560 336.2994479205559 L570 336.2994479205559" stroke="#b74619" stroke-width="2"/>
+<circle fill="#b74619" cx="565" cy="337.73520207098096" r="5"/>
+<path d="M645 293.4687683982854 L645 284.8899692940309" stroke="#b74619" stroke-width="2"/>
+<path d="M640 293.4687683982854 L650 293.4687683982854" stroke="#b74619" stroke-width="2"/>
+<path d="M640 284.8899692940309 L650 284.8899692940309" stroke="#b74619" stroke-width="2"/>
+<circle fill="#b74619" cx="645" cy="288.90048292696065" r="5"/>
+<path d="M725 248.35854427197535 L725 235.30782260846945" stroke="#b74619" stroke-width="2"/>
+<path d="M720 248.35854427197535 L730 248.35854427197535" stroke="#b74619" stroke-width="2"/>
+<path d="M720 235.30782260846945 L730 235.30782260846945" stroke="#b74619" stroke-width="2"/>
+<circle fill="#b74619" cx="725" cy="241.1901382598102" r="5"/>
+<path d="M805 184.35297553946836 L805 178.68655504088224" stroke="#b74619" stroke-width="2"/>
+<path d="M800 184.35297553946836 L810 184.35297553946836" stroke="#b74619" stroke-width="2"/>
+<path d="M800 178.68655504088224 L810 178.68655504088224" stroke="#b74619" stroke-width="2"/>
+<circle fill="#b74619" cx="805" cy="181.39789945790773" r="5"/>
+<path d="M885 130.33027733751518 L885 128.68186668146907" stroke="#b74619" stroke-width="2"/>
+<path d="M880 130.33027733751518 L890 130.33027733751518" stroke="#b74619" stroke-width="2"/>
+<path d="M880 128.68186668146907 L890 128.68186668146907" stroke="#b74619" stroke-width="2"/>
+<circle fill="#b74619" cx="885" cy="129.49574710568874" r="5"/>
+<text x="718" y="405" font-size="15" text-anchor="middle" font-weight="400">Tokens per document (log₂ scale)</text>
+</svg>

@@ -9,6 +9,10 @@ Use a JDK 21 installation. The first run downloads Maven and build dependencies 
 - Windows PowerShell — `.\mvnw.cmd clean verify`
 - Linux — `./mvnw clean verify`
 
+## Measure the Java core
+
+The [JMH report](docs/BENCHMARKS.md) covers prepared token scoring, text processing and batch analysis. Build it independently with `.\mvnw.cmd -ntp -f benchmarks/pom.xml clean package`. Run `java -jar benchmarks/target/benchmarks.jar -l` to list workloads. The regular application build and tests do not run benchmarks.
+
 ## Run the REST API
 
 Spring Boot 4.2.0 packages Spring MVC, Jackson 3, Jakarta Validation and embedded Tomcat with the Java 21 engine. Maven uses the Boot-managed JUnit Jupiter 6 test stack. After a successful verify, run the executable JAR from the project root.
