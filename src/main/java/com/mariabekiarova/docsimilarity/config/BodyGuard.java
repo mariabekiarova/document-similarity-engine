@@ -16,7 +16,7 @@ import java.io.InputStream;
 import java.lang.reflect.Type;
 
 @ControllerAdvice
-public class BodyGuard extends RequestBodyAdviceAdapter {
+public final class BodyGuard extends RequestBodyAdviceAdapter {
     public static final class TooLarge extends RuntimeException {}
 
     private final int maximum;

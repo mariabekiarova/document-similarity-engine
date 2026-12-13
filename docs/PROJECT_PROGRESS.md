@@ -13,14 +13,18 @@
 - [x] 6. Spring Boot REST API
 - [x] 7. OpenAPI documentation, Swagger UI and expanded integration tests
 - [x] 8. Reproducible JMH performance benchmarking
-- [ ] 9. Code quality and security review
+- [x] 9. Code quality and security review
 - [ ] 10. Continuous integration
 - [ ] 11. GitHub repository and documentation
 - [ ] 12. CV, LinkedIn and technical interview preparation
 
+## Phase 9 verification
+
+All 91 invocations passed. [JaCoCo and SpotBugs](QUALITY.md) checks passed. [Security checks](SECURITY.md) include OSV inventories and redacted Gitleaks scans. The separate NVD update remained incomplete. The packaged application served six routes and documentation on loopback and was stopped. All nine benchmark methods were discovered. Phase 10 awaits authorization.
+
 ## Phase 8 verification
 
-The [benchmark report](BENCHMARKS.md) records 34 measured cases, two JVM forks per case and GC allocation estimates. All 81 application tests passed before and after the independent build. The Boot JAR excluded JMH. Health, the six-path specification and Swagger UI assets responded on loopback. Limits are unchanged. Phase 9 awaits authorization.
+The [benchmark report](BENCHMARKS.md) records 34 measured cases, two JVM forks per case and GC allocation estimates. All 81 application tests passed before and after the independent build. The Boot JAR excluded JMH. Health, the six-path specification and Swagger UI assets responded on loopback. Limits are unchanged.
 
 ## Phase 7 verification
 

@@ -11,10 +11,17 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public final class Requests {
     private Requests() {}
+
+    // Preserve missing lists and null elements for Jakarta Validation.
+    private static List<Input> snapshot(List<Input> inputs) {
+        return inputs == null ? null : Collections.unmodifiableList(new ArrayList<>(inputs));
+    }
 
     public interface Settings {
         TokenizationStrategy strategy();
@@ -58,6 +65,10 @@ public final class Requests {
     public record Reference(@NotNull @Valid Input reference, @NotNull List<@NotNull @Valid Input> candidates,
                             @NotNull Metric metric, TokenizationStrategy strategy, Boolean caseSensitive,
                             Boolean normalizeWhitespace, @Positive Integer topK) implements Settings {
+        public Reference {
+            candidates = snapshot(candidates);
+        }
+
         @Override public String toString() { return "Reference[redacted]"; }
     }
 
@@ -65,6 +76,10 @@ public final class Requests {
     public record Pairs(@NotNull List<@NotNull @Valid Input> documents, @NotNull Metric metric,
                         TokenizationStrategy strategy, Boolean caseSensitive,
                         Boolean normalizeWhitespace, @Positive Integer topK) implements Settings {
+        public Pairs {
+            documents = snapshot(documents);
+        }
+
         @Override public String toString() { return "Pairs[redacted]"; }
     }
 }

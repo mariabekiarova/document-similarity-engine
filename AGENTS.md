@@ -9,7 +9,8 @@ Target stack:
 - Java 21
 - Maven and Maven Wrapper
 - Spring Boot
-- JUnit 5
+- JUnit Jupiter 6 (Spring Boot managed)
+- JaCoCo in verify and SpotBugs in the quality profile
 - Mockito where genuinely useful
 - OpenAPI and Swagger UI
 - Git
@@ -27,6 +28,8 @@ Development principles:
 - Preserve working functionality.
 - Investigate actual error messages before proposing fixes.
 - Verify changes through compilation and automated testing.
+- Preserve coverage gates and review scoped SpotBugs filters with their regression tests.
+- Keep refreshed dependency and secret scans separate from ordinary builds. Follow docs/SECURITY.md.
 - Never fabricate test results, benchmark results or implemented functionality.
 - Consult official documentation when selecting dependency versions.
 - Do not introduce a database, authentication, frontend, microservices, Kubernetes or paid AI APIs.

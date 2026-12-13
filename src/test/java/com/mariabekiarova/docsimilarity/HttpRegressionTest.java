@@ -102,6 +102,52 @@ class HttpRegressionTest {
         problem(send("analyses/pairs", body.replaceFirst("aaaa", "aaaaa")), 422, "ANALYSIS_LIMIT_EXCEEDED");
     }
 
+    @Test
+    void largeJsonValuesAndExcessiveTokenCountsAreRejectedDuringParsing() throws Exception {
+        problem(send("passages", """
+                {"textA":"PRIVATE%s","textB":""}
+                """.formatted("x".repeat(300_000))), 400, "INVALID_JSON");
+        problem(send("analyses/pairs", """
+                {"metric":"LCS","documents":[%snull]}
+                """.formatted("null,".repeat(9000))), 400, "INVALID_JSON");
+    }
+
+    @Test
+    void referenceCountsTowardCapacityBeforeNestedValidation() throws Exception {
+        problem(send("analyses/reference", """
+                {"reference":{"id":"PRIVATE","content":""},"metric":"LCS","candidates":[%snull]}
+                """.formatted("null,".repeat(49))), 422, "ANALYSIS_LIMIT_EXCEEDED");
+        problem(send("analyses/reference", """
+                {"reference":{"id":"PRIVATE","content":""},"metric":"LCS","candidates":null}
+                """), 400, "INVALID_FIELDS");
+    }
+
+    @Test
+    void concurrentRequestsKeepTheirOwnCaseSettings() throws Exception {
+        try (var pool = java.util.concurrent.Executors.newFixedThreadPool(4)) {
+            var results = IntStream.range(0, 16).mapToObj(i -> pool.submit(() -> {
+                boolean sensitive = i % 2 == 0;
+                send("comparisons", """
+                        {"textA":"A","textB":"a","metric":"LCS","caseSensitive":%s}
+                        """.formatted(sensitive)).andExpect(status().isOk())
+                        .andExpect(jsonPath("$.score").value(sensitive ? 0.0 : 1.0));
+                return true;
+            })).toList();
+            for (var result : results) {
+                result.get();
+            }
+        }
+    }
+
+    @Test
+    void frameworkClientErrorsRetainStatusWithoutExposingReason() {
+        var failure = new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.CONFLICT, "PRIVATE");
+        var problem = new ApiErrors().handle(failure, new org.springframework.mock.web.MockHttpServletRequest());
+        org.junit.jupiter.api.Assertions.assertEquals(409, problem.getStatus());
+        org.junit.jupiter.api.Assertions.assertFalse(problem.toString().contains("PRIVATE"));
+    }
+
     @RestController
     @org.springframework.context.annotation.Profile("failure-fixture")
     static class FailureFixture {

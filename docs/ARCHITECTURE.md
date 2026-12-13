@@ -51,7 +51,7 @@ flowchart TD
 
 ## Boundaries and decisions
 
-- **model** holds immutable records for documents, processing options, limits, scores and identified pairs. Document contains caller-supplied content. Avoid logging its generated string representation when handling private inputs.
+- **model** holds immutable records for documents, processing options, limits, scores and identified pairs. Document and DocumentComparison redact their string representations.
 - **normalization** owns Unicode and whitespace rules. **tokenizer** separates word extraction from code-point splitting. The small Tokenizer interface abstracts both implementations.
 - **similarity** contains the SimilarityMetric strategy interface and three algorithms. Enums select implementations polymorphically. ComparisonService creates LCS with the configured limits. Callers using Metric.LCS directly get the defaults.
 - **matching** returns an optional Passage with copied tokens. A position-bearing result has different semantics from a scalar score, so matching has a separate operation.
@@ -74,6 +74,8 @@ Springdoc reads controller mappings, operation metadata, DTO records and Jakarta
 Contract tests check selected promises in the generated JSON, resolve references and replay the POST examples. MockMvc sends simulated requests through Spring MVC with real services. Embedded-server tests exercise HTTP framing over a loopback socket. Launching the packaged JAR additionally verifies repackaging and local WebJar resources. These checks do not prove every possible request conforms to the specification.
 
 ## HTTP boundary
+
+Jackson factory limits constrain parsing before record construction. Request records snapshot lists while retaining nulls for validation. Response records copy lists of immutable elements. See the [security review](SECURITY.md) for boundaries and the [quality report](QUALITY.md) for ownership checks.
 
 Spring Boot 4.2.0 starts the application, configures defaults and scans the base package. Tomcat is the HTTP server embedded inside the executable JAR. Spring MVC dispatches requests to methods on the REST controller and turns return values into HTTP responses.
 

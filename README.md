@@ -9,6 +9,10 @@ Use a JDK 21 installation. The first run downloads Maven and build dependencies 
 - Windows PowerShell — `.\mvnw.cmd clean verify`
 - Linux — `./mvnw clean verify`
 
+## Quality and security
+
+Ordinary verification generates JaCoCo HTML and XML in `target/site/jacoco` and checks 95% line and 90% branch coverage. Run `.\mvnw.cmd -ntp clean verify -Pquality` to include SpotBugs. See [measurements and review findings](docs/QUALITY.md) and [local deployment limits and scanner commands](docs/SECURITY.md). Use fictional data on loopback.
+
 ## Measure the Java core
 
 The [JMH report](docs/BENCHMARKS.md) covers prepared token scoring, text processing and batch analysis. Build it independently with `.\mvnw.cmd -ntp -f benchmarks/pom.xml clean package`. Run `java -jar benchmarks/target/benchmarks.jar -l` to list workloads. The regular application build and tests do not run benchmarks.

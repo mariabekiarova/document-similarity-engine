@@ -1,0 +1,14 @@
+<FindBugsFilter>
+    <!-- Each accessor returns a detached unmodifiable snapshot or null for validation.
+         BoundaryTest verifies both ownership and immutability. Keep constructor checks active. -->
+    <Match>
+        <Class name="com.mariabekiarova.docsimilarity.dto.Requests$Pairs"/>
+        <Method name="documents" params="" returns="java.util.List"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <Match>
+        <Class name="com.mariabekiarova.docsimilarity.dto.Requests$Reference"/>
+        <Method name="candidates" params="" returns="java.util.List"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+</FindBugsFilter>

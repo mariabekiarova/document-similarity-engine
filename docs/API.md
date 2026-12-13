@@ -112,6 +112,8 @@ No body. Returns `{"status":"UP","application":"DocSimilarity Engine"}`. This in
 
 ## Limits and failure responses
 
+Jackson also constrains JSON nesting to 32 levels, token count to 8,192, property names to 256 and individual strings to a parser threshold of 200,000. Parser constraint failures return 400 INVALID_JSON before domain validation. For example, an ordinary 100,001-unit document returns 422 while a 300,000-character string can fail parsing first. The byte limit still takes precedence for oversized JSON bodies.
+
 Provisional defaults apply independently per operation.
 
 | Check | Inclusive limit |

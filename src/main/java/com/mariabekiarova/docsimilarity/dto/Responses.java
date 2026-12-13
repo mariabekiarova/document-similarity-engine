@@ -22,6 +22,10 @@ public final class Responses {
 
     @Schema(name = "MatchResponse")
     public record Match(int startTokenA, int startTokenB, int length, List<String> tokens) {
+        public Match {
+            tokens = List.copyOf(tokens);
+        }
+
         public static Match from(Passage p) {
             return new Match(p.startTokenA(), p.startTokenB(), p.length(), p.tokens());
         }
@@ -46,7 +50,11 @@ public final class Responses {
 
     @Schema(name = "AnalysisResponse")
     public record Analysis(Mode mode, Metric metric, TokenizationStrategy strategy, int totalComparisons,
-                           int returnedResults, List<Pair> results) {}
+                           int returnedResults, List<Pair> results) {
+        public Analysis {
+            results = List.copyOf(results);
+        }
+    }
 
     @Schema(name = "HealthResponse")
     public record Health(String status, String application) {}
