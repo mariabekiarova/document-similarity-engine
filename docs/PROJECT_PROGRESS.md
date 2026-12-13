@@ -11,18 +11,22 @@
 - [x] 4. Core object-oriented architecture reviewed alongside Phase 3B
 - [x] 5. Core algorithm and edge-case unit tests verified alongside Phase 3B
 - [x] 6. Spring Boot REST API
-- [ ] 7. API documentation and integration tests
+- [x] 7. OpenAPI documentation, Swagger UI and expanded integration tests
 - [ ] 8. Optional performance benchmarking
 - [ ] 9. Code quality and security review
 - [ ] 10. Continuous integration
 - [ ] 11. GitHub repository and documentation
 - [ ] 12. CV, LinkedIn and technical interview preparation
 
+## Phase 7 verification
+
+Springdoc 3.3.0 generates OpenAPI 3.1 for six business routes. The clean test and verify runs each passed 81 invocations, including 3 selected contract checks and 7 new HTTP regressions. MockMvc replayed seven POST examples. The packaged server served both specification formats and local Swagger UI assets. Browser execution returned Jaccard 0.5 and two ranked results from three comparisons. With both documentation switches off, the UI and specification returned 404 while health returned 200. Verification servers were stopped. See the [demo](DEMO.md). Phase 8 remains optional and awaits authorization.
+
 ## Phase 6 verification
 
 Spring Boot 4.2.0 manages JUnit Jupiter 6.1.3 for Spring Framework 7.1 tests. The original 56 plain Java invocations passed before and after the migration. Both clean test and clean verify passed all 71 invocations, including 14 API tests and one embedded-server test. Clean compile and the independent demo succeeded.
 
-The executable JAR served all six [API routes](API.md) on loopback. Live checks confirmed 400, 404, 413, 415 and 422, including chunked and fixed-length oversized JSON. The generic 500 mapping was tested directly. The verification process was stopped. Phase 7 awaits authorization.
+The executable JAR served all six [API routes](API.md) on loopback. Live checks confirmed 400, 404, 413, 415 and 422, including chunked and fixed-length oversized JSON. The generic 500 mapping was tested directly. The verification process was stopped.
 
 ## Phase 3B verification
 

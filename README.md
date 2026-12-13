@@ -26,6 +26,12 @@ Invoke-RestMethod http://127.0.0.1:8080/api/v1/comparisons -Method Post -Content
 
 The second request scores 1/3. Append `--server.port=9090` to the JAR command to change ports, or use `--server.port=0` to request an available port. Use Ctrl+C to stop the server. Keep the loopback binding. See the [API guide](docs/API.md) for all six endpoints, limits and errors.
 
+## Explore and test the API
+
+After startup open [Swagger UI](http://127.0.0.1:8080/swagger-ui.html), expand **Compare two documents**, select Jaccard and click **Execute**. Expect 0.5. Use the same port as the server. Download the [OpenAPI JSON](http://127.0.0.1:8080/v3/api-docs) or [YAML](http://127.0.0.1:8080/v3/api-docs.yaml). Follow the [interview demo](docs/DEMO.md) for all seven scenarios.
+
+The project uses springdoc-openapi 3.3.0 with Swagger UI 5.36.0 and JUnit Jupiter 6.1.3. Run `.\mvnw.cmd clean test` for tests or `.\mvnw.cmd clean verify` for tests and packaging. To start without documentation, append both `--springdoc.api-docs.enabled=false` and `--springdoc.swagger-ui.enabled=false` to the JAR command.
+
 ## Run the independent console demo
 
 After verification run `java -cp target/classes com.mariabekiarova.docsimilarity.Application`.

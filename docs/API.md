@@ -8,10 +8,23 @@ java -jar target/document-similarity-engine-0.1.0-SNAPSHOT.jar
 
 The default base is `http://127.0.0.1:8080/api/v1`. Append `--server.port=9090` to change the port. POST UTF-8 JSON with Content-Type application/json. Successful calls return 200 and JSON. Operations create no persistent resources.
 
+## Interactive documentation
+
+With the default port, open [Swagger UI](http://127.0.0.1:8080/swagger-ui.html). It redirects to [the local UI](http://127.0.0.1:8080/swagger-ui/index.html). Expand an operation, select a fictional request example and press **Execute**. The relative server URL uses the current origin and port. The UI, scripts, styles, [JSON](http://127.0.0.1:8080/v3/api-docs) and [YAML](http://127.0.0.1:8080/v3/api-docs.yaml) are served locally. External Swagger validation and the sample specification are disabled.
+
+To disable documentation set both properties and restart.
+
+```properties
+springdoc.api-docs.enabled=false
+springdoc.swagger-ui.enabled=false
+```
+
+See the [demo](DEMO.md) for a guided sequence. Run `.\mvnw.cmd clean test` to exercise the generated contract and business endpoints.
+
 ## Shared input rules
 
 - Pair operations require textA and textB strings. Batch documents require id and content strings. Missing or null required values are invalid. Empty text is valid. An empty token list on either side scores zero.
-- Scoring requires metric, one of JACCARD, COSINE or LCS. Use exact uppercase enum names. Unknown fields, numeric enum values and trailing JSON are rejected.
+- Scoring requires metric, one of JACCARD, COSINE or LCS. Use exact uppercase enum names. Unknown fields, duplicate object keys (including nested keys), numeric enum values and trailing JSON are rejected. Send native JSON booleans and integers.
 - Optional settings treat omitted and explicit null identically. Strategy field `strategy` defaults to WORD and also supports CHARACTER. Boolean `caseSensitive` defaults to false and `normalizeWhitespace` to true. See [normalization and algorithms](ALGORITHMS.md).
 - Passage-only minimumMatchLength defaults to 1. Batch-only topK defaults to all. Both accept positive Java integers. K larger than the result count returns all.
 - IDs must be nonblank, at most 128 UTF-16 units and unique by exact case-sensitive equality, including the reference. Collections are required and cannot contain nulls.
@@ -121,10 +134,13 @@ MVC errors use application/problem+json. Example response:
 | --- | --- |
 | 400 | INVALID_JSON, INVALID_FIELDS, DUPLICATE_ID |
 | 404 | NOT_FOUND |
-| 405 | METHOD_NOT_ALLOWED |
+| 405 | METHOD_NOT_ALLOWED with an Allow header listing supported methods |
+| Other framework 4xx | REQUEST_REJECTED |
 | 413 | BODY_TOO_LARGE |
 | 415 | UNSUPPORTED_MEDIA_TYPE |
 | 422 | ANALYSIS_LIMIT_EXCEEDED |
 | 500 | INTERNAL_ERROR |
 
-The instance uses the matched route or the API root. The application does not echo rejected field values or stack traces. Transport failures before MVC may produce server-level responses. Use fictional input only. Successful responses can contain submitted IDs and matching tokens. Requests are processed in memory without persistence or body logging. The default binding is loopback. Before public exposure, plan authentication, TLS, rate limits, concurrency and timeout controls, resource testing and a privacy review. OpenAPI generation, CI and deployment are deferred.
+The instance uses the matched route or the API root. Routing errors 404 and 405 are documented here separately from valid operations. The application does not echo rejected field values or stack traces. Transport failures before MVC may produce server-level responses. Use fictional input only. Successful responses can contain submitted IDs and matching tokens. Requests are processed in memory without persistence or body logging. The default binding is loopback. Before public exposure, plan authentication, TLS, rate limits, concurrency and timeout controls, resource testing and a privacy review. CI and deployment are deferred.
+
+JSON Schema counts Unicode code points for string lengths. Java counts UTF-16 units. Each supplementary character uses two Java units, so a client passing a schema length check can still exceed the server limit. UTF-8 bytes for the full JSON request are measured separately.

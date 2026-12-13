@@ -2,6 +2,13 @@
 
 ```mermaid
 flowchart TD
+    Browser[Swagger UI] -->|load JSON| Spec[OpenAPI 3.1]
+    Browser -->|Execute| Server
+    Doc[springdoc 3.3.0] --> Spec
+    API -->|operation annotations| Doc
+    Requests -->|record schemas| Doc
+    Responses -->|record schemas| Doc
+    Custom[OpenApiConfiguration and examples] --> Doc
     Boot[DocSimilarityApplication] --> Server[Embedded Tomcat]
     Boot --> Config[EngineConfiguration]
     Config --> AnalysisLimits
@@ -53,6 +60,14 @@ flowchart TD
 This division gives each algorithm a single responsibility. Focused interfaces support interface segregation. Strategy implementations can change independently of callers, though adding a metric still requires enum registration and reviewing the budget policy. Services depend on some concrete classes. There is no general dependency injection framework or claim of full dependency inversion.
 
 Java records are shallowly immutable. Passage uses List.copyOf, and batch and ranking APIs return unmodifiable lists of immutable elements. Arrays and maps remain local. No service stores request data.
+
+## Contract and documentation
+
+The REST API is the running HTTP interface. Its contract defines methods, paths, request shapes, validation, responses and failure behavior. OpenAPI is a machine-readable description of that contract. Swagger UI renders the description and can execute real requests against the same origin.
+
+Springdoc reads controller mappings, operation metadata, DTO records and Jakarta constraints. Explicit record schema names distinguish the request and response classes named Comparison. A focused customizer adds shared constraints, null alternatives, examples and application/problem+json responses. BodyGuard still applies to business POSTs. Documentation and UI assets use GET without request DTOs.
+
+Contract tests check selected promises in the generated JSON, resolve references and replay the POST examples. MockMvc sends simulated requests through Spring MVC with real services. Embedded-server tests exercise HTTP framing over a loopback socket. Launching the packaged JAR additionally verifies repackaging and local WebJar resources. These checks do not prove every possible request conforms to the specification.
 
 ## HTTP boundary
 

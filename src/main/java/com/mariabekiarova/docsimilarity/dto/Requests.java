@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 public final class Requests {
@@ -30,18 +31,21 @@ public final class Requests {
         }
     }
 
+    @Schema(name = "ComparisonRequest")
     public record Comparison(@NotNull String textA, @NotNull String textB, @NotNull Metric metric,
                              TokenizationStrategy strategy, Boolean caseSensitive,
                              Boolean normalizeWhitespace) implements Settings {
         @Override public String toString() { return "Comparison[redacted]"; }
     }
 
+    @Schema(name = "PassageRequest")
     public record Passage(@NotNull String textA, @NotNull String textB, @Positive Integer minimumMatchLength,
                           TokenizationStrategy strategy, Boolean caseSensitive,
                           Boolean normalizeWhitespace) implements Settings {
         @Override public String toString() { return "Passage[redacted]"; }
     }
 
+    @Schema(name = "DocumentInput")
     public record Input(@NotBlank @Size(max = 128) String id, @NotNull String content) {
         public Document document() {
             return new Document(id, content);
@@ -50,12 +54,14 @@ public final class Requests {
         @Override public String toString() { return "Input[redacted]"; }
     }
 
+    @Schema(name = "ReferenceRequest")
     public record Reference(@NotNull @Valid Input reference, @NotNull List<@NotNull @Valid Input> candidates,
                             @NotNull Metric metric, TokenizationStrategy strategy, Boolean caseSensitive,
                             Boolean normalizeWhitespace, @Positive Integer topK) implements Settings {
         @Override public String toString() { return "Reference[redacted]"; }
     }
 
+    @Schema(name = "PairsRequest")
     public record Pairs(@NotNull List<@NotNull @Valid Input> documents, @NotNull Metric metric,
                         TokenizationStrategy strategy, Boolean caseSensitive,
                         Boolean normalizeWhitespace, @Positive Integer topK) implements Settings {

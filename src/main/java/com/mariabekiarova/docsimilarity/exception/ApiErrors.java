@@ -4,6 +4,8 @@ import com.mariabekiarova.docsimilarity.config.BodyGuard;
 import com.mariabekiarova.docsimilarity.model.AnalysisLimits;
 import com.mariabekiarova.docsimilarity.service.DocumentAnalysisService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.ErrorResponse;
 import java.net.URI;
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.http.ProblemDetail;
@@ -18,6 +20,14 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class ApiErrors {
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ProblemDetail method(HttpRequestMethodNotSupportedException failure, HttpServletRequest request,
+                                HttpServletResponse response) {
+        response.setHeader("Allow", String.join(", ", failure.getHeaders().getAllow()
+                .stream().map(Object::toString).toList()));
+        return handle(failure, request);
+    }
+
     @ExceptionHandler(Exception.class)
     public ProblemDetail handle(Exception failure, HttpServletRequest request) {
         var result = describe(failure);
@@ -45,6 +55,9 @@ public class ApiErrors {
                     "METHOD_NOT_ALLOWED", "Use a supported HTTP method.");
             case NoHandlerFoundException ignored -> missing();
             case NoResourceFoundException ignored -> missing();
+            case ErrorResponse error when error.getStatusCode().is4xxClientError() ->
+                    problem(error.getStatusCode().value(), "Request rejected", "REQUEST_REJECTED",
+                            "Check the request and supported media types.");
             default -> problem(500, "Internal server error", "INTERNAL_ERROR", "Request processing failed.");
         };
     }

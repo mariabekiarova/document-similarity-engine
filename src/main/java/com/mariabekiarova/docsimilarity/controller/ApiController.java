@@ -9,6 +9,7 @@ import com.mariabekiarova.docsimilarity.service.DocumentAnalysisService;
 import com.mariabekiarova.docsimilarity.service.Ranking;
 import com.mariabekiarova.docsimilarity.similarity.Metric;
 import com.mariabekiarova.docsimilarity.tokenizer.TokenizationStrategy;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,6 +33,8 @@ public class ApiController {
         this.limits = limits;
     }
 
+    @Operation(operationId = "compareDocuments", tags = "Similarity", summary = "Compare two documents",
+            description = "Jaccard measures vocabulary overlap, cosine uses term frequencies and LCS preserves order with gaps. Scores range from zero to one. Either empty token list scores zero. Counts include duplicates.")
     @PostMapping(value = "/comparisons", consumes = "application/json")
     public Responses.Comparison compare(@Valid @RequestBody Requests.Comparison input) {
         limits.checkDocument(input.textA());
@@ -40,6 +43,8 @@ public class ApiController {
                 input.tokenizer(), input.options(), input.metric()));
     }
 
+    @Operation(operationId = "findPassage", tags = "Similarity", summary = "Locate the longest consecutive passage",
+            description = "Gaps break a match. Ties prefer the earliest A start, then B. Zero-based positions refer to normalized tokens, not raw character offsets. If no passage meets the minimum, found is false and passage is null.")
     @PostMapping(value = "/passages", consumes = "application/json")
     public Responses.Search passage(@Valid @RequestBody Requests.Passage input) {
         var match = comparisons.longestPassage(input.textA(), input.textB(), input.tokenizer(),
@@ -47,6 +52,8 @@ public class ApiController {
         return new Responses.Search(match.isPresent(), match.map(Responses.Match::from).orElse(null));
     }
 
+    @Operation(operationId = "rankCandidates", tags = "Document Analysis", summary = "Rank candidates against a reference",
+            description = "Reference idA stays fixed. Rank descending by score then ascending candidate idB. All identifiers must be unique. Empty candidates yield no results. Top K limits output only.")
     @PostMapping(value = "/analyses/reference", consumes = "application/json")
     public Responses.Analysis reference(@Valid @RequestBody Requests.Reference input) {
         var results = analyses.against(input.reference().document(),
@@ -55,6 +62,8 @@ public class ApiController {
         return ranked(Responses.Mode.REFERENCE, input.metric(), input.tokenizer(), results, input.topK());
     }
 
+    @Operation(operationId = "rankPairs", tags = "Document Analysis", summary = "Rank all unordered document pairs",
+            description = "For d unique documents evaluate d(d−1)/2 pairs without self or reversed duplicates. Fewer than two yield zero. Rank descending by score then ascending idA and idB. Top K limits output only.")
     @PostMapping(value = "/analyses/pairs", consumes = "application/json")
     public Responses.Analysis pairs(@Valid @RequestBody Requests.Pairs input) {
         var results = analyses.allPairs(input.documents().stream().map(Requests.Input::document).toList(),
@@ -69,11 +78,15 @@ public class ApiController {
                 ranked.stream().map(Responses.Pair::from).toList());
     }
 
+    @Operation(operationId = "listMetrics", tags = "Application Information", summary = "Discover similarity metrics",
+            description = "Each entry describes the identifier, order and repetition sensitivity, score bounds and complexity for token counts n and m.")
     @GetMapping("/metrics")
     public List<Responses.MetricInfo> metrics() {
         return Arrays.stream(Metric.values()).map(Responses.MetricInfo::from).toList();
     }
 
+    @Operation(operationId = "checkHealth", tags = "Application Information", summary = "Check service availability",
+            description = "Reports whether this process can answer requests. This is a basic availability check only.")
     @GetMapping("/health")
     public Responses.Health health() {
         return new Responses.Health("UP", "DocSimilarity Engine");

@@ -1,0 +1,184 @@
+[
+  {
+    "operation": "compareDocuments",
+    "name": "Jaccard",
+    "request": {
+      "textA": "Java Python SQL",
+      "textB": "Java Python React",
+      "metric": "JACCARD"
+    },
+    "response": {
+      "metric": "JACCARD",
+      "strategy": "WORD",
+      "score": 0.5,
+      "tokenCountA": 3,
+      "tokenCountB": 3
+    }
+  },
+  {
+    "operation": "compareDocuments",
+    "name": "Cosine",
+    "request": {
+      "textA": "Java Java Python",
+      "textB": "Java Python Python",
+      "metric": "COSINE"
+    },
+    "response": {
+      "metric": "COSINE",
+      "strategy": "WORD",
+      "score": 0.8,
+      "tokenCountA": 3,
+      "tokenCountB": 3
+    }
+  },
+  {
+    "operation": "compareDocuments",
+    "name": "LCS",
+    "request": {
+      "textA": "Java Python SQL",
+      "textB": "Java React Python HTML SQL",
+      "metric": "LCS"
+    },
+    "response": {
+      "metric": "LCS",
+      "strategy": "WORD",
+      "score": 0.75,
+      "tokenCountA": 3,
+      "tokenCountB": 5
+    }
+  },
+  {
+    "operation": "findPassage",
+    "name": "Match",
+    "request": {
+      "textA": "Java Python SQL React",
+      "textB": "Java Python HTML React",
+      "minimumMatchLength": 2
+    },
+    "response": {
+      "found": true,
+      "passage": {
+        "startTokenA": 0,
+        "startTokenB": 0,
+        "length": 2,
+        "tokens": [
+          "java",
+          "python"
+        ]
+      }
+    }
+  },
+  {
+    "operation": "findPassage",
+    "name": "No match",
+    "request": {
+      "textA": "Red moon",
+      "textB": "Blue moon",
+      "minimumMatchLength": 2
+    },
+    "response": {
+      "found": false,
+      "passage": null
+    }
+  },
+  {
+    "operation": "rankCandidates",
+    "name": "Top two",
+    "request": {
+      "reference": {
+        "id": "A",
+        "content": "Java Python SQL"
+      },
+      "candidates": [
+        {
+          "id": "B",
+          "content": "Java Python React"
+        },
+        {
+          "id": "C",
+          "content": "Rust"
+        },
+        {
+          "id": "D",
+          "content": "Java Python SQL"
+        }
+      ],
+      "metric": "JACCARD",
+      "topK": 2
+    },
+    "response": {
+      "mode": "REFERENCE",
+      "metric": "JACCARD",
+      "strategy": "WORD",
+      "totalComparisons": 3,
+      "returnedResults": 2,
+      "results": [
+        {
+          "idA": "A",
+          "idB": "D",
+          "score": 1.0,
+          "tokenCountA": 3,
+          "tokenCountB": 3
+        },
+        {
+          "idA": "A",
+          "idB": "B",
+          "score": 0.5,
+          "tokenCountA": 3,
+          "tokenCountB": 3
+        }
+      ]
+    }
+  },
+  {
+    "operation": "rankPairs",
+    "name": "Three pairs",
+    "request": {
+      "documents": [
+        {
+          "id": "A",
+          "content": "Java Python SQL"
+        },
+        {
+          "id": "B",
+          "content": "Java Python React"
+        },
+        {
+          "id": "C",
+          "content": "Rust"
+        }
+      ],
+      "metric": "JACCARD"
+    },
+    "response": {
+      "mode": "ALL_PAIRS",
+      "metric": "JACCARD",
+      "strategy": "WORD",
+      "totalComparisons": 3,
+      "returnedResults": 3,
+      "results": [
+        {
+          "idA": "A",
+          "idB": "B",
+          "score": 0.5,
+          "tokenCountA": 3,
+          "tokenCountB": 3
+        },
+        {
+          "idA": "A",
+          "idB": "C",
+          "score": 0.0,
+          "tokenCountA": 3,
+          "tokenCountB": 1
+        },
+        {
+          "idA": "B",
+          "idB": "C",
+          "score": 0.0,
+          "tokenCountA": 3,
+          "tokenCountB": 1
+        }
+      ]
+    }
+  }
+]
