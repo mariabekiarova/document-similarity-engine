@@ -1,0 +1,46 @@
+# Core architecture
+
+```mermaid
+flowchart TD
+    App[Application] --> Single[ComparisonService]
+    App --> Batch[DocumentAnalysisService]
+    App --> Rank[Ranking]
+    Batch -->|prepared token pairs| Single
+    Batch --> Prep[TextPreprocessor]
+    Single --> Prep
+    Prep --> TextNormalizer
+    Prep --> TokenizationStrategy --> Tokenizer
+    Tokenizer --> WordTokenizer
+    Tokenizer --> CharacterTokenizer
+    Single --> Metric --> SimilarityMetric
+    SimilarityMetric --> JaccardSimilarity
+    SimilarityMetric --> CosineSimilarity
+    SimilarityMetric --> LcsSimilarity
+    Single -->|custom limits| LcsSimilarity
+    Single --> LongestCommonContiguousMatcher --> Passage
+    Single --> ComparisonResult
+    Batch --> DocumentComparison
+    DocumentComparison --> ComparisonResult
+    Rank -->|orders| DocumentComparison
+    Batch --> AnalysisLimits
+    LcsSimilarity --> AnalysisLimits
+    LongestCommonContiguousMatcher --> AnalysisLimits
+```
+
+## Boundaries and decisions
+
+- **model** holds immutable records for documents, processing options, limits, scores and identified pairs. Document contains caller-supplied content. Avoid logging its generated string representation when handling private inputs.
+- **normalization** owns Unicode and whitespace rules. **tokenizer** separates word extraction from code-point splitting. The small Tokenizer interface abstracts both implementations.
+- **similarity** contains the SimilarityMetric strategy interface and three algorithms. Enums select implementations polymorphically. ComparisonService creates LCS with the configured limits. Callers using Metric.LCS directly get the defaults.
+- **matching** returns an optional Passage with copied tokens. A position-bearing result has different semantics from a scalar score, so matching has a separate operation.
+- **service** composes these behaviors. TextPreprocessor extracts the existing normalize-then-tokenize step for both services. A package-private tokenizer selector allows tests to count real calls. Batch preparation uses a private Prepared record for the duration of one request. It shares the single service's scoring method. Ranking orders generic collections of identified results independently from pair generation.
+
+This division gives each algorithm a single responsibility. Focused interfaces support interface segregation. Strategy implementations can change independently of callers, though adding a metric still requires enum registration and reviewing the budget policy. Services depend on some concrete classes. There is no general dependency injection framework or claim of full dependency inversion.
+
+Java records are shallowly immutable. Passage uses List.copyOf, and batch and ranking APIs return unmodifiable lists of immutable elements. Arrays and maps remain local. No service stores request data.
+
+## Readiness
+
+The core has no HTTP, persistence or framework dependency. A future Spring controller can map validated request data to these services and translate domain exceptions into client errors. Before exposing the services, define transport size limits, identifier constraints, concurrency budgets, privacy-safe error handling and integration tests. A per-operation cell cap alone cannot bound concurrent load.
+
+The existing console-output assertion now checks the expanded demo. The shared metric regression still requires identical scores after reordering for Jaccard and cosine. It expects two matched tokens out of three for reordered LCS. A full-matrix oracle exists only in tests.

@@ -19,7 +19,7 @@ class SimilarityMetricTest {
         var scorer = metric.implementation();
         var a = List.of("a", "a", "b");
         assertScore(scorer, a, a, 1);
-        assertScore(scorer, a, List.of("b", "a", "a"), 1);
+        assertScore(scorer, a, List.of("b", "a", "a"), metric == Metric.LCS ? 2.0 / 3 : 1);
         assertScore(scorer, a, List.of("c"), 0);
         assertScore(scorer, a, List.of(), 0);
         assertScore(scorer, List.of(), List.of(), 0);

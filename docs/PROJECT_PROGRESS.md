@@ -7,9 +7,9 @@
   - [x] Verify compilation, startup output test and JAR packaging
   - [x] Establish local Git safeguards and repository instructions
 - [x] 3A. Unicode normalization, tokenizers, Jaccard, cosine and pairwise comparison
-- [ ] 3B. Sequence matching, multiple-document analysis and ranking
-- [ ] 4. Object-oriented architecture
-- [ ] 5. Algorithm and edge-case unit tests
+- [x] 3B. Sequence matching, multiple-document analysis and ranking
+- [x] 4. Core object-oriented architecture reviewed alongside Phase 3B
+- [x] 5. Core algorithm and edge-case unit tests verified alongside Phase 3B
 - [ ] 6. Spring Boot REST API
 - [ ] 7. API documentation and integration tests
 - [ ] 8. Optional performance benchmarking
@@ -17,6 +17,10 @@
 - [ ] 10. Continuous integration
 - [ ] 11. GitHub repository and documentation
 - [ ] 12. CV, LinkedIn and technical interview preparation
+
+## Phase 3B verification
+
+The original 33 test invocations passed before changes. Clean compile, clean test and clean verify succeeded on Windows with Java 21. Both test runs passed all 56 invocations. The demo matched the expected scores, passage positions and ranking. See [architecture](ARCHITECTURE.md) and [algorithms](ALGORITHMS.md). Phase 6 awaits authorization.
 
 ## Phase 3A verification
 

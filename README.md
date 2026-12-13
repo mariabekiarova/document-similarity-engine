@@ -1,6 +1,6 @@
 # DocSimilarity Engine
 
-Compare two strings in plain Java 21. Choose Unicode words or individual code points and measure vocabulary overlap (Jaccard) or raw frequency alignment (cosine). Both scores ignore order and return zero when either token list is empty.
+Compare two strings or rank a batch in plain Java 21. Choose Unicode words or code points. Jaccard compares vocabulary, cosine compares frequencies and LCS measures ordered overlap with gaps. All scores return zero for insufficient content. A separate matcher locates one longest consecutive passage.
 
 ## Verify the build
 
@@ -13,12 +13,17 @@ Use a JDK 21 installation. The first run downloads Maven and build dependencies 
 
 After verification run `java -cp target/classes com.mariabekiarova.docsimilarity.Application`.
 
-The fictional phrases “Silver, silver moon!” and “Silver moon moon.” have the same two words. Changing which word repeats affects only cosine.
+The fictional phrases “Silver, silver moon!” and “Silver moon moon.” share their vocabulary and a two-word passage. The ranking adds an unrelated phrase C and an exact copy D.
 
 ```text
 DocSimilarity Engine
 WORD JACCARD 1.000 (3 and 3 tokens)
 WORD COSINE 0.800 (3 and 3 tokens)
+WORD LCS 0.667 (3 and 3 tokens)
+Passage A[1] B[0] [silver, moon]
+LCS A-D 1.000
+LCS A-B 0.667
+LCS A-C 0.000
 ```
 
 For your own strings, call the service directly.
@@ -39,4 +44,20 @@ Defaults apply NFC, lowercase and whitespace normalization. Use `new TextProcess
 
 In IntelliJ IDEA, open the root `pom.xml` as a Maven project. Select JDK 21 for the project and Maven runner and use the Maven Wrapper.
 
-See [project progress](docs/PROJECT_PROGRESS.md) for the phase checklist.
+## Batch and passage APIs
+
+With the same options and strategy, use these calls inside a method. Import Document from the model package, DocumentAnalysisService and Ranking from service, and java.util.List.
+
+```java
+var words = TokenizationStrategy.WORD;
+var options = TextProcessingOptions.DEFAULT;
+var a = new Document("A", "Silver, silver moon!");
+var b = new Document("B", "Silver moon moon.");
+var c = new Document("C", "Bright stars");
+var passage = new ComparisonService().longestPassage(a.content(), b.content(), words, options, 2);
+var batch = new DocumentAnalysisService();
+var ranked = Ranking.rank(batch.against(a, List.of(b, c), words, options, Metric.LCS));
+var topTwo = Ranking.rank(batch.allPairs(List.of(a, b, c), words, options, Metric.COSINE), 2);
+```
+
+Batch documents require distinct nonblank IDs. Default limits are 50 documents, 100,000 UTF-16 units per document, 1,000,000 per batch and 10,000,000 sequence cells. See [limits and examples](docs/ALGORITHMS.md), [architecture](docs/ARCHITECTURE.md) and [progress](docs/PROJECT_PROGRESS.md).
