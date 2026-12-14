@@ -1,98 +1,147 @@
 # DocSimilarity Engine
 
-Compare two strings or rank a batch in plain Java 21. Choose Unicode words or code points. Jaccard compares vocabulary, cosine compares frequencies and LCS measures ordered overlap with gaps. All scores return zero for insufficient content. A separate matcher locates one longest consecutive passage.
+A Java Spring Boot backend for **lexical document similarity**. Compare two texts, find a shared passage or rank a collection using Unicode-aware tokenization and sequence matching.
 
-## Verify the build
+<kbd>Java 21</kbd> <kbd>Spring Boot 4.2.0</kbd> <kbd>Maven 3.9.16</kbd> <kbd>JUnit Jupiter 6.1.3</kbd> <kbd>OpenAPI 3.1</kbd> <kbd>JMH 1.37</kbd>
 
-Use a JDK 21 installation. The first run downloads Maven and build dependencies from Maven Central.
+[Run locally](#run-locally) · [API guide](docs/API.md) · [Interview walkthrough](docs/DEMO.md) · [Benchmark data](docs/BENCHMARKS.md)
 
-- Windows PowerShell — `.\mvnw.cmd clean verify`
-- Linux — `./mvnw clean verify`
+## See it in action
 
-## Continuous integration
+How similar are **Java Python SQL** and **Java Python React**? They share two of four distinct words, so Jaccard returns **0.5**. The response also reports the token count for each input.
 
-The [GitHub Actions workflow](.github/workflows/ci.yml) defines four independent checks for main pushes, pull requests to main and manual runs. Build and Quality, Secret Detection, Dependency Security and Benchmark Compatibility are configured and locally checked. The first hosted run is pending. See [CI setup and local reproduction](docs/CI.md).
+![Swagger UI executes a Jaccard comparison and returns HTTP 200 with a score of 0.5](docs/images/jaccard-comparison.jpg)
 
-## Quality and security
+[All six operations in Swagger UI](docs/images/swagger-overview.jpg) · [Three candidates ranked, top two returned](docs/images/reference-ranking.jpg)
 
-Ordinary verification generates JaCoCo HTML and XML in `target/site/jacoco` and checks 95% line and 90% branch coverage. Run `.\mvnw.cmd -ntp clean verify -Pquality` to include SpotBugs. See [measurements and review findings](docs/QUALITY.md) and [local deployment limits and scanner commands](docs/SECURITY.md). Use fictional data on loopback.
+## Choosing a comparison
 
-## Measure the Java core
+Compare `Java Java Python` with `Java Python Python`. Jaccard gives **1.0** because the vocabularies match. Cosine gives **0.8** because word frequencies differ. LCS matches two tokens in order, giving **2/3**. The longest consecutive match is **Java Python**.
 
-The [JMH report](docs/BENCHMARKS.md) covers prepared token scoring, text processing and batch analysis. Build it independently with `.\mvnw.cmd -ntp -f benchmarks/pom.xml clean package`. Run `java -jar benchmarks/target/benchmarks.jar -l` to list workloads. The regular application build and tests do not run benchmarks.
+| Operation | Measures | Order matters | Repeats matter | Time | Working space |
+| --- | --- | :---: | :---: | --- | --- |
+| Jaccard | Distinct tokens shared / distinct tokens in either text | No | No | Expected O(n + m) | O(u + v) |
+| Cosine | Cosine of the angle between token frequency vectors | No | Yes | Expected O(n + m) | O(u + v) |
+| Longest common subsequence (LCS) | Twice the ordered match length / total tokens, allowing gaps | Yes | Yes | O(nm) | O(min(n, m)) |
+| Longest contiguous passage | One longest uninterrupted run, its tokens and both start positions | Yes | Yes | O(nm) | O(min(n, m)) |
 
-## Run the REST API
+Here n and m count tokens, u and v count distinct tokens. Costs cover scoring nonempty prepared sequences with bounded token comparison costs. Passage output also takes space proportional to the match length. The three scores range from 0 to 1 and return 0 if either token list is empty. [Formulas and edge cases](docs/ALGORITHMS.md)
 
-Spring Boot 4.2.0 packages Spring MVC, Jackson 3, Jakarta Validation and embedded Tomcat with the Java 21 engine. Maven uses the Boot-managed JUnit Jupiter 6 test stack. After a successful verify, run the executable JAR from the project root.
+- **Text processing** supports Unicode words or individual code points. Defaults apply NFC, lowercase and whitespace normalization.
+- **Batch analysis** prepares each document once, then compares a reference with candidates or evaluates every unordered pair. Ties resolve by identifier. Top K limits output after scoring.
+- **Resource limits** cap JSON bytes, document sizes and aggregate dynamic programming work before scoring a batch.
 
-```powershell
+## Architecture
+
+Spring Boot exposes a stateless HTTP API. The comparison and batch services use plain Java and also power a [console demo](docs/DEMO.md#run-the-independent-console-demo).
+
+```mermaid
+flowchart TD
+    Client[HTTP client or Swagger UI] --> MVC[Spring Boot · Spring MVC]
+    MVC -->|POST| Input[BodyGuard, request DTOs and validation]
+    Input --> API[ApiController]
+    MVC -->|GET| API
+    API --> Services[ComparisonService and DocumentAnalysisService]
+    Services --> Prep[Normalize and tokenize]
+    Prep --> Score[Jaccard, cosine or LCS]
+    Prep --> Match[Contiguous passage matching]
+    Score -->|Batch scores via controller| Rank[Ranking and Top K]
+    Score -->|Single score| Output[Response DTOs]
+    Match --> Output
+    Rank --> Output
+    API -->|Health and metrics| Output
+    Output --> JSON[JSON response]
+```
+
+[Architecture and component responsibilities](docs/ARCHITECTURE.md)
+
+## Performance
+
+At **2,048 prepared tokens per document**, both sequence algorithms process 4,194,304 cells. Each keeps one integer row along the shorter sequence. Its payload is 8,192 bytes here. A full 2,049 × 2,049 integer matrix would theoretically need 16,793,604 payload bytes.
+
+| Operation | Mean time per operation | Estimated allocation per operation |
+| --- | ---: | ---: |
+| Jaccard | 115.5 µs | 98,779 B |
+| Cosine | 111.3 µs | 98,579 B |
+| LCS | 11.41 ms | 8,508 B |
+| Contiguous passage | 24.55 ms | 9,009 B |
+
+![JMH mean execution times by token count for the two hash-based and two sequence algorithms](docs/benchmarks/algorithms.svg)
+
+These local JMH measurements use synthetic data in a warmed JVM. Allocation counts cumulative bytes per operation. Working space describes memory needed at one time. The timings exclude HTTP, JSON and preprocessing for these four operations. They do not predict server latency or concurrency capacity.
+
+[All 34 cases and methodology](docs/BENCHMARKS.md) · [Batch scaling chart](docs/benchmarks/batches.svg) · [Measured data](docs/benchmarks/results.csv)
+
+## Run locally
+
+Install a **JDK 21** and run from the project root. The Maven Wrapper downloads Maven and dependencies on first use. No database, API key or separate frontend is needed. In IntelliJ IDEA, open the root `pom.xml` and select JDK 21 for both the project and Maven runner.
+
+| Task | Windows PowerShell | Linux / macOS |
+| --- | --- | --- |
+| Run tests | `.\mvnw.cmd test` | `./mvnw test` |
+| Build and check quality | `.\mvnw.cmd -B -ntp clean verify -Pquality` | `./mvnw -B -ntp clean verify -Pquality` |
+| Build JMH separately | `.\mvnw.cmd -B -ntp -f benchmarks/pom.xml clean package` | `./mvnw -B -ntp -f benchmarks/pom.xml clean package` |
+
+After the quality build, start the application on either platform.
+
+```sh
 java -jar target/document-similarity-engine-0.1.0-SNAPSHOT.jar
 ```
 
-In another PowerShell terminal try the local service.
+Open [Swagger UI](http://127.0.0.1:8080/swagger-ui.html) or [OpenAPI JSON](http://127.0.0.1:8080/v3/api-docs). The default is loopback port 8080. The screenshots use a temporary port. Stop with Ctrl+C. After the optional JMH build, list workloads with `java -jar benchmarks/target/benchmarks.jar -l`.
 
-```powershell
-Invoke-RestMethod http://127.0.0.1:8080/api/v1/health
-Invoke-RestMethod http://127.0.0.1:8080/api/v1/comparisons -Method Post -ContentType 'application/json' -Body '{"textA":"red moon","textB":"blue moon","metric":"JACCARD"}'
+Windows verification is complete. Hosted Linux execution is pending and macOS has not been tested.
+
+## REST API
+
+| Method | Path | Result |
+| --- | --- | --- |
+| POST | `/api/v1/comparisons` | Similarity score and token counts |
+| POST | `/api/v1/passages` | Longest consecutive match or no match |
+| POST | `/api/v1/analyses/reference` | Candidates ranked against a reference |
+| POST | `/api/v1/analyses/pairs` | Ranked unordered pairs |
+| GET | `/api/v1/metrics` | Metric properties and complexity |
+| GET | `/api/v1/health` | Application availability |
+
+Reproduce the first example in **Swagger UI → Compare two documents → Jaccard → Execute**, or send this request.
+
+```http
+POST /api/v1/comparisons HTTP/1.1
+Host: 127.0.0.1:8080
+Content-Type: application/json
+Content-Length: 74
+
+{"textA":"Java Python SQL","textB":"Java Python React","metric":"JACCARD"}
 ```
 
-The second request scores 1/3. Append `--server.port=9090` to the JAR command to change ports, or use `--server.port=0` to request an available port. Use Ctrl+C to stop the server. Keep the loopback binding. See the [API guide](docs/API.md) for all six endpoints, limits and errors.
+Expected response (HTTP 200)
 
-## Explore and test the API
-
-After startup open [Swagger UI](http://127.0.0.1:8080/swagger-ui.html), expand **Compare two documents**, select Jaccard and click **Execute**. Expect 0.5. Use the same port as the server. Download the [OpenAPI JSON](http://127.0.0.1:8080/v3/api-docs) or [YAML](http://127.0.0.1:8080/v3/api-docs.yaml). Follow the [interview demo](docs/DEMO.md) for all seven scenarios.
-
-The project uses springdoc-openapi 3.3.0 with Swagger UI 5.36.0 and JUnit Jupiter 6.1.3. Run `.\mvnw.cmd clean test` for tests or `.\mvnw.cmd clean verify` for tests and packaging. To start without documentation, append both `--springdoc.api-docs.enabled=false` and `--springdoc.swagger-ui.enabled=false` to the JAR command.
-
-## Run the independent console demo
-
-After verification run `java -cp target/classes com.mariabekiarova.docsimilarity.Application`.
-
-The fictional phrases “Silver, silver moon!” and “Silver moon moon.” share their vocabulary and a two-word passage. The ranking adds an unrelated phrase C and an exact copy D.
-
-```text
-DocSimilarity Engine
-WORD JACCARD 1.000 (3 and 3 tokens)
-WORD COSINE 0.800 (3 and 3 tokens)
-WORD LCS 0.667 (3 and 3 tokens)
-Passage A[1] B[0] [silver, moon]
-LCS A-D 1.000
-LCS A-B 0.667
-LCS A-C 0.000
+```json
+{
+  "metric": "JACCARD",
+  "strategy": "WORD",
+  "score": 0.5,
+  "tokenCountA": 3,
+  "tokenCountB": 3
+}
 ```
 
-For your own strings, call the service directly.
+## Verification and project layout
 
-```java
-import com.mariabekiarova.docsimilarity.model.TextProcessingOptions;
-import com.mariabekiarova.docsimilarity.service.ComparisonService;
-import com.mariabekiarova.docsimilarity.similarity.Metric;
-import com.mariabekiarova.docsimilarity.tokenizer.TokenizationStrategy;
+The Windows quality run on 14 December 2026 passed **91 test invocations**. JaCoCo measured **98.85% lines** and **97.62% branches** against gates of 95% and 90%. SpotBugs reported zero unsuppressed findings. [Quality review and exclusions](docs/QUALITY.md)
 
-// Inside a method
-var result = new ComparisonService().compare("Red moon", "Blue moon",
-        TokenizationStrategy.WORD, TextProcessingOptions.DEFAULT, Metric.JACCARD);
-// result.score() is 1/3
-```
+[GitHub Actions](.github/workflows/ci.yml) defines four jobs for pushes to main, pull requests to main and manual runs. They check build quality, secrets, dependencies and benchmark discovery. [CI design and reproduction](docs/CI.md)
 
-Defaults apply NFC, lowercase and whitespace normalization. Use `new TextProcessingOptions(true, false)` to retain case and whitespace. See [algorithm details](docs/ALGORITHMS.md) for boundaries, formulas and complexity.
+| Directory | Contents |
+| --- | --- |
+| [src/main](src/main) | Spring MVC adapters, Java core and OpenAPI examples |
+| [src/test](src/test) | Algorithm, HTTP, privacy and API contract tests |
+| [benchmarks](benchmarks) | Independent JMH build and workloads |
+| [scripts](scripts) | Packaging, security and CI checks |
+| [docs](docs) | Technical guides, measurements and [project history](docs/PROJECT_PROGRESS.md) |
 
-In IntelliJ IDEA, open the root `pom.xml` as a Maven project. Select JDK 21 for the project and Maven runner and use the Maven Wrapper.
+## Limits and next steps
 
-## Batch and passage APIs
+Lexical overlap cannot establish shared meaning or plagiarism. Use fictional input on loopback. The API accepts up to 8 MiB of JSON, 50 documents and 10 million aggregate LCS cells per batch. Per-request limits do not control simultaneous load. See [validation and errors](docs/API.md) and [security review](docs/SECURITY.md).
 
-With the same options and strategy, use these calls inside a method. Import Document from the model package, DocumentAnalysisService and Ranking from service, and java.util.List.
-
-```java
-var words = TokenizationStrategy.WORD;
-var options = TextProcessingOptions.DEFAULT;
-var a = new Document("A", "Silver, silver moon!");
-var b = new Document("B", "Silver moon moon.");
-var c = new Document("C", "Bright stars");
-var passage = new ComparisonService().longestPassage(a.content(), b.content(), words, options, 2);
-var batch = new DocumentAnalysisService();
-var ranked = Ranking.rank(batch.against(a, List.of(b, c), words, options, Metric.LCS));
-var topTwo = Ranking.rank(batch.allPairs(List.of(a, b, c), words, options, Metric.COSINE), 2);
-```
-
-Batch documents require distinct nonblank IDs. Default limits are 50 documents, 100,000 UTF-16 units per document, 1,000,000 per batch and 10,000,000 sequence cells. See [limits and examples](docs/ALGORITHMS.md), [architecture](docs/ARCHITECTURE.md) and [progress](docs/PROJECT_PROGRESS.md).
+Two follow-up experiments are worth measuring before changing the implementation. Reuse sets or frequency maps across batch comparisons, and profile contiguous matching across different overlap patterns.

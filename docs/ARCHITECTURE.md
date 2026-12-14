@@ -57,7 +57,7 @@ flowchart TD
 - **matching** returns an optional Passage with copied tokens. A position-bearing result has different semantics from a scalar score, so matching has a separate operation.
 - **service** composes these behaviors. TextPreprocessor extracts the existing normalize-then-tokenize step for both services. A package-private tokenizer selector allows tests to count real calls. Batch preparation uses a private Prepared record for the duration of one request. It shares the single service's scoring method. Ranking orders generic collections of identified results independently from pair generation.
 
-This division gives each algorithm a single responsibility. Focused interfaces support interface segregation. Strategy implementations can change independently of callers, though adding a metric still requires enum registration and reviewing the budget policy. Services depend on some concrete classes. There is no general dependency injection framework or claim of full dependency inversion.
+Each scoring algorithm implements SimilarityMetric. Adding a metric requires enum registration and a review of the budget policy. Services depend on some concrete collaborators. Spring wires the HTTP application while the core remains usable without a container.
 
 Java records are shallowly immutable. Passage uses List.copyOf, and batch and ranking APIs return unmodifiable lists of immutable elements. Arrays and maps remain local. No service stores request data.
 

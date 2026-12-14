@@ -16,8 +16,13 @@
 - [x] 9. Code quality and security review
 - [x] 10. Continuous integration implementation and local verification
   - [ ] First GitHub-hosted run after authorized remote creation
-- [ ] 11. GitHub repository and documentation
+- [x] 11A. Portfolio presentation and local pre-publication review
+- [ ] 11B. Authorized GitHub repository setup and first hosted verification
 - [ ] 12. CV, LinkedIn and technical interview preparation
+
+## Phase 11A preparation
+
+The [README](../README.md) uses actual Swagger UI captures and the unchanged JMH measurements. The [publication checklist](PUBLICATION.md) records suggested metadata and the future procedure. Ownership clearance, licensing and hosted execution are pending. No remote has been created.
 
 ## Phase 10 verification
 
