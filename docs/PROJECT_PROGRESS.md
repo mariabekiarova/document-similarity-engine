@@ -15,18 +15,23 @@
 - [x] 8. Reproducible JMH performance benchmarking
 - [x] 9. Code quality and security review
 - [x] 10. Continuous integration implementation and local verification
-  - [ ] First GitHub-hosted run after authorized remote creation
+  - [x] First GitHub-hosted run on Ubuntu 24.04
 - [x] 11A. Portfolio presentation and local pre-publication review
-- [ ] 11B. Authorized GitHub repository setup and first hosted verification
+- [x] 11B. Private GitHub repository setup and first hosted verification
+  - [ ] Resolve public sharing rights, attribution review and licensing
 - [ ] 12. CV, LinkedIn and technical interview preparation
+
+## Phase 11B hosted verification
+
+The [initial push](https://github.com/mariabekiarova/document-similarity-engine/actions/runs/49273806026) and [corrected main history](https://github.com/mariabekiarova/document-similarity-engine/actions/runs/49274871693) passed all four jobs. Both quality summaries were downloaded and checked. GitHub associated all nine corrected commits with Maria Bekiarova. See [CI evidence](CI.md) and [remaining publication questions](PUBLICATION.md).
 
 ## Phase 11A preparation
 
-The [README](../README.md) uses actual Swagger UI captures and the unchanged JMH measurements. The [publication checklist](PUBLICATION.md) records suggested metadata and the future procedure. Ownership clearance, licensing and hosted execution are pending. No remote has been created.
+The [README](../README.md) uses actual Swagger UI captures and the unchanged JMH measurements. Phase 11A ended with the repository still local.
 
 ## Phase 10 verification
 
-The [workflow](CI.md) defines four independent jobs. Actionlint validated the configuration. Windows verification covered 91 passing tests, JaCoCo gates, SpotBugs, executable packaging, redacted Gitleaks scans, refreshed OSV scans and nine JMH methods. Linux and hosted execution remain pending. No remote or deployment was created.
+The [workflow](CI.md) defines four independent jobs. Actionlint validated the configuration. Windows verification covered 91 passing tests, JaCoCo gates, SpotBugs, executable packaging, redacted Gitleaks scans, refreshed OSV scans and nine JMH methods. Hosted execution followed in Phase 11B.
 
 ## Phase 9 verification
 
@@ -56,4 +61,4 @@ On Windows, clean compile, clean test and clean verify succeeded. All 33 tests p
 
 ## Phase 2 verification
 
-On Windows with Temurin 21.0.7 and Maven 3.9.16, clean compile, clean test and clean verify succeeded. Each test run passed one startup test with no failures, errors or skips. Linux execution and IntelliJ import remain untested. Publication requires separate approval.
+On Windows with Temurin 21.0.7 and Maven 3.9.16, clean compile, clean test and clean verify succeeded. Each test run passed one startup test with no failures, errors or skips. Linux execution and IntelliJ import had not been tested at this stage.

@@ -1,10 +1,11 @@
 # DocSimilarity Engine
+[![Continuous Integration on main](https://github.com/mariabekiarova/document-similarity-engine/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mariabekiarova/document-similarity-engine/actions/workflows/ci.yml?query=branch%3Amain)
 
-A Java Spring Boot backend for **lexical document similarity**. Compare two texts, find a shared passage or rank a collection using Unicode-aware tokenization and sequence matching.
+A Java 21 and Spring Boot REST API for **lexical document similarity**. Compare vocabulary, word frequency or token order, find a shared passage, or rank a collection. The Unicode-aware scoring engine also works without Spring.
 
 <kbd>Java 21</kbd> <kbd>Spring Boot 4.2.0</kbd> <kbd>Maven 3.9.16</kbd> <kbd>JUnit Jupiter 6.1.3</kbd> <kbd>OpenAPI 3.1</kbd> <kbd>JMH 1.37</kbd>
 
-[Run locally](#run-locally) · [API guide](docs/API.md) · [Interview walkthrough](docs/DEMO.md) · [Benchmark data](docs/BENCHMARKS.md)
+[Run locally](#run-locally) · [API guide](docs/API.md) · [Examples](docs/DEMO.md) · [Benchmarks](docs/BENCHMARKS.md) · [CI results](docs/CI.md)
 
 ## See it in action
 
@@ -90,7 +91,7 @@ java -jar target/document-similarity-engine-0.1.0-SNAPSHOT.jar
 
 Open [Swagger UI](http://127.0.0.1:8080/swagger-ui.html) or [OpenAPI JSON](http://127.0.0.1:8080/v3/api-docs). The default is loopback port 8080. The screenshots use a temporary port. Stop with Ctrl+C. After the optional JMH build, list workloads with `java -jar benchmarks/target/benchmarks.jar -l`.
 
-Windows verification is complete. Hosted Linux execution is pending and macOS has not been tested.
+Verified on Windows and GitHub-hosted Ubuntu 24.04 with JDK 21. macOS remains untested.
 
 ## REST API
 
@@ -128,9 +129,9 @@ Expected response (HTTP 200)
 
 ## Verification and project layout
 
-The Windows quality run on 14 December 2026 passed **91 test invocations**. JaCoCo measured **98.85% lines** and **97.62% branches** against gates of 95% and 90%. SpotBugs reported zero unsuppressed findings. [Quality review and exclusions](docs/QUALITY.md)
+The [hosted quality run](https://github.com/mariabekiarova/document-similarity-engine/actions/runs/49274871693) passed **91 tests** on Ubuntu 24.04. JaCoCo measured **98.85% line coverage** and **97.62% branch coverage** against gates of 95% and 90%. SpotBugs reported zero unsuppressed findings. [Quality review and exclusions](docs/QUALITY.md)
 
-[GitHub Actions](.github/workflows/ci.yml) defines four jobs for pushes to main, pull requests to main and manual runs. They check build quality, secrets, dependencies and benchmark discovery. [CI design and reproduction](docs/CI.md)
+[GitHub Actions](https://github.com/mariabekiarova/document-similarity-engine/actions/workflows/ci.yml) runs four independent checks for build quality, secrets, dependencies and benchmark discovery. [Workflow design and local reproduction](docs/CI.md)
 
 | Directory | Contents |
 | --- | --- |
@@ -144,4 +145,8 @@ The Windows quality run on 14 December 2026 passed **91 test invocations**. JaCo
 
 Lexical overlap cannot establish shared meaning or plagiarism. Use fictional input on loopback. The API accepts up to 8 MiB of JSON, 50 documents and 10 million aggregate LCS cells per batch. Per-request limits do not control simultaneous load. See [validation and errors](docs/API.md) and [security review](docs/SECURITY.md).
 
-Two follow-up experiments are worth measuring before changing the implementation. Reuse sets or frequency maps across batch comparisons, and profile contiguous matching across different overlap patterns.
+Future measurements could test whether reusing sets or frequency maps across batch comparisons reduces allocation and how different overlap patterns affect contiguous matching.
+
+## Project origins
+
+An academic programming exercise inspired the problem. Maria Bekiarova developed this separate portfolio implementation with AI assistance from OpenAI Codex for coding, testing, review and documentation. Academic publication rights and project licensing remain unresolved. [Provenance and attribution](docs/PUBLICATION.md)

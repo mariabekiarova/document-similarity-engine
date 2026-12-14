@@ -2,7 +2,18 @@
 
 Continuous integration (CI) runs repeatable checks on changes so contributors can find regressions before merging. GitHub Actions reads [ci.yml](../.github/workflows/ci.yml) and assigns each job its own temporary hosted machine. Each job starts from a separate checkout. The four jobs have no dependencies on each other.
 
-**Status on 14 December 2026.** The workflow has passed local static validation and the underlying checks have run on Windows. The first Linux and GitHub-hosted executions are pending a future authorized remote. There is no release or deployment step.
+## Hosted verification
+
+On 14 December 2026, two pushes to the [private repository](https://github.com/mariabekiarova/document-similarity-engine) completed successfully on GitHub-hosted Ubuntu 24.04.
+
+| Push to main | Duration | Jobs | Artifact inspected |
+| --- | ---: | --- | --- |
+| [First upload](https://github.com/mariabekiarova/document-similarity-engine/actions/runs/49273806026) | 1 min 13 s | 4 passed | quality-summary.json |
+| [Corrected attribution, 2a7a080](https://github.com/mariabekiarova/document-similarity-engine/actions/runs/49274871693) | 54 s | 4 passed | quality-summary.json |
+
+Build and Quality, Secret Detection, Dependency Security and Benchmark Compatibility passed in both runs. Both downloaded archives contained one numeric JSON summary. Each recorded 91 tests, 515/521 covered lines, 246/252 covered branches and zero SpotBugs findings. The second run logged a cache restore. OSV reported zero affected entries across the three inventories (85, 3 and 15). These are point-in-time results. Artifact retention is set to five days.
+
+The push trigger is verified. Pull request and manual dispatch execution remain unverified. There is no release or deployment step. [Latest workflow runs](https://github.com/mariabekiarova/document-similarity-engine/actions/workflows/ci.yml)
 
 ## Events and checks
 
@@ -49,7 +60,7 @@ The action pins were resolved from official release tags and their action.yml in
 
 Full commit pins keep action code fixed if a release tag moves. Scanner downloads use SHA-256 values compared with the official Linux release assets. Gitleaks runs directly as a CLI. See [GitHub's security guidance](https://docs.github.com/en/actions/reference/security/secure-use) and [hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
 
-Dependabot and scheduled runs are deferred until the first hosted run. For a low-traffic portfolio, manually dispatch periodically and before publication to refresh advisory checks even without code changes. Review both POMs, action pins and scanner hashes monthly. Review version changes together with compatibility and security tests. No automatic merging is configured.
+Scheduled scans and Dependabot updates remain optional follow-ups. Refresh the advisory data before wider sharing, review both POMs and verify action and scanner pins during updates. No automatic merging is configured.
 
 ## Evidence and troubleshooting
 
@@ -88,4 +99,4 @@ Linux Maven equivalents and the discovery command used by the benchmark check fo
 java -jar benchmarks/target/benchmarks.jar -l
 ```
 
-Static validation checks workflow structure and expressions. Only a hosted run can verify actual event delivery, the runner environment, cache restoration and artifact upload. After publication is authorized, inspect the first main run and a PR run before requiring these checks in branch protection.
+Run actionlint after workflow changes. Inspect the specific hosted revision and its artifacts after pushing. Exercise the pull request trigger before requiring checks in branch protection.
