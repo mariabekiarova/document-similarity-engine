@@ -61,6 +61,10 @@ This division gives each algorithm a single responsibility. Focused interfaces s
 
 Java records are shallowly immutable. Passage uses List.copyOf, and batch and ranking APIs return unmodifiable lists of immutable elements. Arrays and maps remain local. No service stores request data.
 
+## Verification boundary
+
+The [CI workflow](CI.md) runs separate jobs for the application, secret detection, dependency analysis and independent JMH discovery. The application build owns JaCoCo and SpotBugs. Scanner executables run outside Maven and consume repository files or generated inventories. None of the CI jobs deploys the application.
+
 ## Independent measurement build
 
 The [benchmark project](../benchmarks/pom.xml) has its own Maven lifecycle, annotation processor and executable JMH JAR. Its compiler includes the six plain Java core packages directly from the production source tree. There is no dependency from the application to JMH. Root verification builds the Spring Boot application and runs correctness tests only. Benchmark inputs and generated harness code stay outside the application artifact. See the [experiment report](BENCHMARKS.md).

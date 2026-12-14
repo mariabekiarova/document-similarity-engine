@@ -14,7 +14,7 @@ Target stack:
 - Mockito where genuinely useful
 - OpenAPI and Swagger UI
 - Git
-- GitHub Actions
+- GitHub Actions on Ubuntu 24.04 with Temurin 21
 
 Development principles:
 
@@ -30,6 +30,8 @@ Development principles:
 - Verify changes through compilation and automated testing.
 - Preserve coverage gates and review scoped SpotBugs filters with their regression tests.
 - Keep refreshed dependency and secret scans separate from ordinary builds. Follow docs/SECURITY.md.
+- Verify action pins against official release commits and validate workflow changes with actionlint. Follow docs/CI.md.
+- Keep CI read-only. Upload only numeric quality summaries and distinguish local checks from hosted runs.
 - Never fabricate test results, benchmark results or implemented functionality.
 - Consult official documentation when selecting dependency versions.
 - Do not introduce a database, authentication, frontend, microservices, Kubernetes or paid AI APIs.

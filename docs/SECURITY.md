@@ -30,7 +30,15 @@ CycloneDX Maven 2.9.1 generated two resolved JSON inventories including tests. G
 
 No CVE, severity, fixed version or remediation was reported. Boot dependency management stays intact. The supplemental inventory covers explicit Maven plugins, CycloneDX, the JMH annotation processor, Boot loader and jarmode tools. Of 52 nested Boot libraries, 51 matched the root inventory and jarmode tools matched the supplement. Transitive plugin dependencies, implicit lifecycle tools, scanners and the wrapper distribution are outside these inventories. CycloneDX warned about unrecognized schema keywords meta:enum and deprecated. Both generation runs succeeded and OSV reported the expected package counts. Advisory coverage and matching are incomplete by nature. Refresh before publication.
 
-Run in PowerShell 7 from the root with the [official OSV binary](https://github.com/google/osv-scanner/releases/tag/v2.7.1) on PATH. The script generates ignored inventories, requests database downloads and fails on nonzero exits. Check database freshness separately. Use a fresh cache in CI.
+## Phase 10 scan policy · 14 December 2026
+
+Use PowerShell 7.2 or newer from the root with the [official OSV binary](https://github.com/google/osv-scanner/releases/tag/v2.7.1) on PATH or supply -Scanner. The [CI job](CI.md) verifies its Linux SHA-256 before execution. No NVD credentials are required.
+
+The script compares CycloneDX coordinates with resolved Maven Dependency Plugin 3.11.0 trees and checks every scanned package URL against its inventory. The supplemental list now includes that plugin. Empty or malformed inventories, missing components and incomplete scanner results fail verification. Transitive build-plugin dependencies and implicit tools still have incomplete coverage.
+
+Each invocation requests a fresh Maven database in a unique temporary directory and reuses it across inventories. The script compares the downloaded archive with the OSV publisher's object checksum over HTTPS and requires Last-Modified within seven days with five minutes of forward clock tolerance. This checksum tests freshness and transfer integrity. Scanner releases use separate pinned SHA-256 digests. A missing download, stale metadata or changed archive fails the check. A database update during the run can require a retry.
+
+OSV findings fail the job after the inventory checks. An execution error or an exit of 1 without matching findings fails as an incomplete scan. The Windows run checked 85 application and test packages, three benchmark packages and 15 supplemental entries with zero reported matches against the 13 December 2026 22:33:34 UTC database. These are observations only. Counts may change.
 
 ```powershell
 ./scripts/scan-dependencies.ps1
@@ -39,6 +47,8 @@ Run in PowerShell 7 from the root with the [official OSV binary](https://github.
 References include [Dependency-Check](https://owasp.org/projects/dependency-check/), [CycloneDX](https://github.com/CycloneDX/cyclonedx-maven-plugin) and [OSV offline scanning](https://google.github.io/osv-scanner/usage/offline-mode/).
 
 ## Repository checks
+
+Run `bash scripts/scan-secrets.sh` from the portfolio checkout. The script requires a non-shallow clone and runs the redacted CLI on the directory, temporary index export and Git history with --all --full-history HEAD. The hosted checkout uses fetch-depth 0. Scope covers fetched refs and the checked-out revision. Deleted or unavailable remote refs, other forks, binary content and unrecognized secret formats can escape detection. Findings use exit 23. Warnings, missing completion evidence and scanner errors also fail. No scanner report is uploaded. Local temporary copies and OSV cache files may remain under the system temporary directory. The Phase 9 commands below describe the earlier manual checks.
 
 [Gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) ran with full redaction. The installed executable matched the official Windows x64 archive after SHA-256 verification against release checksums. Working directory, exported index and all six pre-review commits returned no detections. Review tracked names and metadata separately. Git retains author names and a noreply marker. Confirm intended attribution before publication. No identity or history changes were made.
 

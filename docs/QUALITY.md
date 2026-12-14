@@ -54,7 +54,7 @@ The [SpotBugs Maven plugin 4.9.8.5](https://github.com/spotbugs/spotbugs-maven-p
 
 The [original data](benchmarks/results.csv) show about 9.49 MB allocated per 50-document all-pairs operation. Reusing Jaccard sets or cosine frequency maps within a batch could reduce repeated work at the cost of retaining more per-document data. Measure both before adopting either change. The 2,048-token contiguous case averaged 24.55 ms. Profile several input distributions before attributing the slowdown to tie handling or memory locality. No timings were refreshed. Redacting pair formatting does not affect timed scoring or result construction.
 
-## Reproduce and plan CI
+## Reproduce the quality checks
 
 Use JDK 21. In PowerShell run the following separately from the root. On Linux substitute ./mvnw for .\mvnw.cmd. Clean verify includes compilation, tests, packaging and coverage. CI can combine it with the quality profile to avoid redundant runs.
 
@@ -67,4 +67,4 @@ Use JDK 21. In PowerShell run the following separately from the root. On Linux s
 java -jar benchmarks/target/benchmarks.jar -l
 ```
 
-For Phase 10 use separate full-history secret detection and refreshed [dependency scanning](SECURITY.md) jobs. Fail visibly on scanner errors. Retain test, coverage and static reports for review with restricted access. Compile and discover the nine JMH methods independently. Reserve the [measurement command](BENCHMARKS.md) for controlled manual runs. No wall-clock gates or workflow files were added.
+The [CI workflow](CI.md) combines clean verify with the quality profile and checks the executable JAR. Only numeric Surefire, JaCoCo and SpotBugs counters are retained for five days when available. Run [security checks](SECURITY.md) and JMH discovery independently. Reserve the [measurement command](BENCHMARKS.md) for controlled manual runs. No wall-clock gates apply.
